@@ -1,0 +1,79 @@
+{
+  "slug": "quiz-ecogestes",
+  "type": "quiz",
+  "theme": "developpement-durable",
+  "title": "Éco-gestes : à toi de jouer !",
+  "description": "Teste tes réflexes pour réduire ton impact au quotidien, à la maison comme dehors.",
+  "icon": "🌿",
+  "level": "Débutant",
+  "estimatedMinutes": 5,
+  "passScore": 70,
+  "questions": [
+    {
+      "id": "q1",
+      "text": "Pour économiser l'eau, quel geste est le plus efficace au quotidien ?",
+      "choices": [
+        { "id": "a", "text": "Prendre une douche courte plutôt qu'un bain" },
+        { "id": "b", "text": "Laisser couler l'eau en se brossant les dents" },
+        { "id": "c", "text": "Rincer la vaisselle sous l'eau courante en continu" }
+      ],
+      "answer": "a",
+      "explanation": "Un bain consomme bien plus d'eau qu'une douche courte. Et on coupe l'eau pendant le brossage des dents : c'est des dizaines de litres économisés chaque jour !"
+    },
+    {
+      "id": "q2",
+      "text": "Que signifie « manger de saison » ?",
+      "choices": [
+        { "id": "a", "text": "Manger uniquement au restaurant" },
+        { "id": "b", "text": "Consommer des fruits et légumes au moment où ils poussent naturellement" },
+        { "id": "c", "text": "Manger seulement en été" }
+      ],
+      "answer": "b",
+      "explanation": "Les produits de saison (et locaux) demandent moins de transport et de serres chauffées. Ils sont souvent meilleurs, moins chers et moins émetteurs de CO₂."
+    },
+    {
+      "id": "q3",
+      "text": "Où jeter une pile usagée ?",
+      "choices": [
+        { "id": "a", "text": "Dans la poubelle ordinaire" },
+        { "id": "b", "text": "Dans un bac de collecte dédié (magasin, déchèterie)" },
+        { "id": "c", "text": "Dans le bac de tri jaune" }
+      ],
+      "answer": "b",
+      "explanation": "Les piles contiennent des substances polluantes : elles se déposent dans des points de collecte spéciaux pour être recyclées, jamais à la poubelle ni au tri classique."
+    },
+    {
+      "id": "q4",
+      "text": "Quel mode de chauffage permet d'économiser sans perdre en confort ?",
+      "choices": [
+        { "id": "a", "text": "Chauffer à 23 °C toutes les pièces" },
+        { "id": "b", "text": "Baisser d'1 °C et mettre un pull" },
+        { "id": "c", "text": "Ouvrir les fenêtres en grand toute la journée" }
+      ],
+      "answer": "b",
+      "explanation": "Baisser le chauffage d'un seul degré réduit nettement la consommation (environ 7 %). 19 °C dans les pièces de vie est une bonne cible."
+    },
+    {
+      "id": "q5",
+      "text": "Pour limiter les déchets, quel choix est le plus vertueux au supermarché ?",
+      "choices": [
+        { "id": "a", "text": "Acheter en vrac avec ses propres contenants" },
+        { "id": "b", "text": "Privilégier les portions individuelles emballées" },
+        { "id": "c", "text": "Prendre des sacs plastique à usage unique" }
+      ],
+      "answer": "a",
+      "explanation": "Le vrac et les contenants réutilisables évitent une montagne d'emballages. On réduit à la source : c'est le meilleur des gestes."
+    },
+    {
+      "id": "q6",
+      "text": "Ton appareil électronique tombe en panne. Quel est le premier réflexe durable ?",
+      "choices": [
+        { "id": "a", "text": "Le jeter et en racheter un neuf" },
+        { "id": "b", "text": "Tenter de le réparer (réparateur, tuto, atelier)" },
+        { "id": "c", "text": "Le laisser dans un tiroir indéfiniment" }
+      ],
+      "answer": "b",
+      "explanation": "Réparer prolonge la vie des objets et évite la fabrication d'un neuf (très coûteuse pour la planète). Pensez aux Repair Cafés et au bonus réparation !"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "slug": "parcours-cyber-debutant",
+  "theme": "cyber-malveillance",
+  "title": "Parcours : Premiers pas en cybersécurité",
+  "description": "Un parcours guidé pour apprendre à se protéger en ligne, étape par étape.",
+  "icon": "🛤️",
+  "status": "published",
+  "items": [
+    { "kind": "lesson", "ref": "lecon-mot-de-passe" },
+    { "kind": "activity", "ref": "quiz-cybersecurite" },
+    { "kind": "lesson", "ref": "tuto-reconnaitre-phishing" },
+    { "kind": "activity", "ref": "escape-phishing" }
+  ]
+}

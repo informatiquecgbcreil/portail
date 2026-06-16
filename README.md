@@ -17,6 +17,9 @@ pour apprendre et expérimenter autour des grandes transitions :
   identité. Compatible avec une démarche RGPD de minimisation des données.
 - **Suivi détaillé par apprenant.** Chaque interaction (réponses, scores, indices,
   temps passé…) est enregistrée et consultable dans un **tableau de bord formateur**.
+- **100 % pilotable depuis l'admin.** Créez, éditez, dupliquez, supprimez et
+  chronométrez les activités ; rédigez des **leçons et tutos** (Markdown) ; assemblez
+  des **parcours guidés** ; gérez les **thématiques** — le tout sans toucher au code.
 - **Pensé pour les novices.** Interface simple, ludique, encourageante et accessible.
 - **Zéro dépendance, auto-hébergeable.** Le serveur n'utilise que Node.js (module
   natif `node:sqlite` + `http`). Pas de `npm install`, pas de chaîne d'approvisionnement,
@@ -53,10 +56,36 @@ Puis ouvrir :
 > ⚠️ **Changez `ADMIN_PASSWORD`** avant toute mise en ligne. Servez le site
 > derrière HTTPS (reverse proxy) en production.
 
-## 🧩 Ajouter une activité (sans coder)
+## 🛠️ Gérer le contenu depuis l'espace formateur
 
-Une activité = **un fichier JSON** dans `data/activities/`. Le `type` détermine
-le moteur de jeu utilisé côté client.
+Tout le contenu vit en base SQLite et se gère depuis **`/admin`** (5 onglets) :
+
+- **🎮 Activités** — créer/éditer/dupliquer/supprimer des **quiz**, **escape games**,
+  **défis** et **simulateurs** via des formulaires dédiés. Chaque activité peut être
+  mise en **brouillon** ou **publiée**, et **chronométrée** (limite de temps avec
+  compte à rebours et envoi automatique). Un mode **« édition avancée (JSON) »**
+  donne la main complète sur la structure.
+- **📚 Leçons & tutos** — rédiger des pages de contenu en **Markdown** (avec aperçu
+  en direct), catégorisées en *leçon*, *tuto* ou *ressource*.
+- **🛤️ Parcours** — assembler une suite ordonnée d'activités et de leçons ;
+  l'apprenant est guidé d'étape en étape avec une barre de progression.
+- **🎨 Thèmes** — gérer les thématiques (nom, icône, couleur).
+- **📊 Tableau de bord** — suivi anonyme par apprenant + export CSV.
+
+> Les modifications sont immédiates : pas besoin de redémarrer le serveur.
+
+### Amorçage (contenu « usine »)
+
+Au **premier démarrage**, si la base est vide, elle est amorcée à partir des
+fichiers JSON de `data/` (`activities/`, `lessons/`, `parcours/`, `themes.json`).
+Ensuite, **la base de données fait foi** : les fichiers servent uniquement de
+contenu initial / d'exemples versionnés. Pour repartir du contenu d'usine,
+supprimez le fichier `data/portail.db` et relancez.
+
+## 🧩 Format des fichiers d'amorçage
+
+Une activité d'amorçage = **un fichier JSON** dans `data/activities/`. Le `type`
+détermine le moteur de jeu utilisé côté client.
 
 | `type`    | Outil                | Champs principaux                                  |
 |-----------|----------------------|----------------------------------------------------|
@@ -66,8 +95,12 @@ le moteur de jeu utilisé côté client.
 | `counter` | Compteur / simulateur | `inputs[] { factor }`, `tiers[]`, `tips[]`         |
 
 Champs communs : `slug`, `type`, `theme`, `title`, `description`, `icon`,
-`level`, `estimatedMinutes`. Les thèmes disponibles sont définis dans
-`data/themes.json`.
+`level`, `estimatedMinutes`, `timeLimitSeconds` (chrono), `status`
+(`published`/`draft`). Les thèmes disponibles sont définis dans `data/themes.json`.
+
+Les **leçons** (`data/lessons/*.json`) ont un champ `body` en Markdown et une
+`category` (`lecon`/`tuto`/`ressource`). Les **parcours**
+(`data/parcours/*.json`) listent des `items[] { kind: "activity"|"lesson", ref }`.
 
 Exemple minimal (`data/activities/mon-quiz.json`) :
 
@@ -93,23 +126,30 @@ Exemple minimal (`data/activities/mon-quiz.json`) :
 }
 ```
 
-Le fichier est pris en compte au **redémarrage** du serveur.
+Ces fichiers ne sont lus **qu'au premier démarrage** (base vide). Ensuite,
+gérez tout depuis l'espace formateur.
 
 ## 🗂️ Structure du projet
 
 ```
 portail/
 ├── server/                 # Serveur Node natif (API + statique)
-│   ├── index.js            # Routeur HTTP
-│   ├── db.js               # Schéma + accès SQLite (node:sqlite)
-│   └── lib/                # config, génération de codes, auth, helpers
+│   ├── index.js            # Routeur HTTP (public + CRUD admin)
+│   ├── db.js               # Suivi : apprenants, événements, tentatives
+│   ├── content.js          # Contenu : activités/leçons/parcours/thèmes + amorçage
+│   └── lib/                # config, codes anonymes, slugs, auth, helpers
 ├── data/
-│   ├── themes.json         # Thématiques
-│   ├── activities/*.json   # Contenu des activités
+│   ├── themes.json         # Thématiques (amorçage)
+│   ├── activities/*.json   # Activités (amorçage)
+│   ├── lessons/*.json      # Leçons & tutos (amorçage)
+│   ├── parcours/*.json     # Parcours (amorçage)
 │   └── portail.db          # Base SQLite (créée au 1er lancement, non versionnée)
-└── public/                 # Frontend (HTML/CSS/JS, sans build)
-    ├── index.html, css/, js/, js/engines/
-    └── admin/              # Tableau de bord formateur
+├── public/                 # Frontend apprenant (HTML/CSS/JS, sans build)
+│   ├── index.html, css/, js/
+│   ├── js/engines/         # quiz, escape, enigma, counter, lesson
+│   ├── js/lib/markdown.js  # Rendu Markdown
+│   └── admin/              # Espace formateur (shell + éditeurs par onglet)
+└── test/                   # Tests (backend + moteurs, mini-DOM headless)
 ```
 
 ## 🔐 Données & vie privée

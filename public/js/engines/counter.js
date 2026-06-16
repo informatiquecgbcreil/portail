@@ -10,6 +10,7 @@ export function render(activity, ctx) {
   const inputs = activity.inputs || [];
   const container = el('div', { class: 'stack' });
   const startTime = Date.now();
+  let finished = false;
   const values = Object.fromEntries(inputs.map((i) => [i.id, i.default ?? i.min ?? 0]));
 
   function computeTotal() {
@@ -52,6 +53,9 @@ export function render(activity, ctx) {
   }
 
   function showResult() {
+    if (finished) return;
+    finished = true;
+    ctx.stopTimer?.();
     const total = Math.round(computeTotal());
     const tier = tierFor(total);
     ctx.track('simulation_run', { total, values: { ...values } });
@@ -100,6 +104,7 @@ export function render(activity, ctx) {
     ]);
   }
 
+  if (ctx.expose) ctx.expose({ timeUp: showResult });
   refreshLive();
   container.append(
     activityHeader(activity, ctx),

@@ -13,6 +13,7 @@ export function render(activity, ctx) {
 
   let index = 0;
   let score = 0;
+  let finished = false;
   const results = [];
 
   function progress() {
@@ -121,6 +122,9 @@ export function render(activity, ctx) {
   }
 
   function finish() {
+    if (finished) return;
+    finished = true;
+    ctx.stopTimer?.();
     const pct = Math.round((100 * score) / challenges.length);
     const passed = pct >= 70;
     ctx.complete({
@@ -141,6 +145,7 @@ export function render(activity, ctx) {
     }));
   }
 
+  if (ctx.expose) ctx.expose({ timeUp: finish });
   renderChallenge();
   return container;
 }

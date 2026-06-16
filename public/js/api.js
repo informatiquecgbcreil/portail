@@ -19,8 +19,10 @@ async function request(method, path, body) {
 }
 
 export const api = {
-  getCatalog: () => request('GET', '/api/activities'),
+  getCatalog: () => request('GET', '/api/catalog'),
   getActivity: (slug) => request('GET', `/api/activities/${encodeURIComponent(slug)}`),
+  getLesson: (slug) => request('GET', `/api/lessons/${encodeURIComponent(slug)}`),
+  getParcours: (slug) => request('GET', `/api/parcours/${encodeURIComponent(slug)}`),
   createLearner: (theme) => request('POST', '/api/learners', { theme }),
   resumeLearner: (code) => request('GET', `/api/learners/${encodeURIComponent(code)}`),
   sendEvent: (payload) => request('POST', '/api/events', payload),

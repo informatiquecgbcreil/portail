@@ -14,6 +14,7 @@ export function render(activity, ctx) {
   let index = 0;
   let points = 0;          // sur steps.length
   let totalHints = 0;
+  let finished = false;
   const log = [];
 
   function intro() {
@@ -147,6 +148,9 @@ export function render(activity, ctx) {
   }
 
   function finish() {
+    if (finished) return;
+    finished = true;
+    ctx.stopTimer?.();
     const pct = Math.round((100 * points) / steps.length);
     ctx.complete({
       score: points,
@@ -169,6 +173,7 @@ export function render(activity, ctx) {
     }));
   }
 
+  if (ctx.expose) ctx.expose({ timeUp: finish });
   // Première vue : intro puis bouton démarrer
   container.append(intro(), el('button', {
     class: 'btn lg', onclick: () => { clear(container); renderStep(); },

@@ -1,0 +1,525 @@
+// Magasin de contenu pédagogique : thèmes, activités, leçons/tutos et
+// parcours. Tout est stocké en SQLite et entièrement gérable depuis
+// l'espace formateur (CRUD). Au premier démarrage, les tables vides sont
+// amorcées à partir des fichiers JSON de data/ (contenu « usine »).
+
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { db } from './db.js';
+import { ROOT } from './lib/config.js';
+import { slugify, uniqueSlug } from './lib/slug.js';
+
+const DATA = join(ROOT, 'data');
+const nowIso = () => new Date().toISOString();
+
+// --- Schéma ---------------------------------------------------------------
+
+db.exec(`
+  CREATE TABLE IF NOT EXISTS themes (
+    id          TEXT PRIMARY KEY,
+    label       TEXT NOT NULL,
+    short       TEXT,
+    icon        TEXT,
+    color       TEXT,
+    description TEXT,
+    sort_order  INTEGER DEFAULT 0
+  );
+
+  CREATE TABLE IF NOT EXISTS activities (
+    slug              TEXT PRIMARY KEY,
+    type              TEXT NOT NULL,
+    theme             TEXT,
+    title             TEXT NOT NULL,
+    description       TEXT,
+    icon              TEXT,
+    level             TEXT,
+    estimated_minutes INTEGER,
+    time_limit_seconds INTEGER,
+    status            TEXT NOT NULL DEFAULT 'published',
+    content           TEXT NOT NULL DEFAULT '{}',
+    sort_order        INTEGER DEFAULT 0,
+    created_at        TEXT NOT NULL,
+    updated_at        TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS lessons (
+    slug              TEXT PRIMARY KEY,
+    theme             TEXT,
+    title             TEXT NOT NULL,
+    description       TEXT,
+    icon              TEXT,
+    category          TEXT NOT NULL DEFAULT 'lecon',
+    estimated_minutes INTEGER,
+    status            TEXT NOT NULL DEFAULT 'published',
+    body              TEXT NOT NULL DEFAULT '',
+    sort_order        INTEGER DEFAULT 0,
+    created_at        TEXT NOT NULL,
+    updated_at        TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS parcours (
+    slug        TEXT PRIMARY KEY,
+    theme       TEXT,
+    title       TEXT NOT NULL,
+    description TEXT,
+    icon        TEXT,
+    status      TEXT NOT NULL DEFAULT 'published',
+    sort_order  INTEGER DEFAULT 0,
+    created_at  TEXT NOT NULL,
+    updated_at  TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS parcours_items (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    parcours_slug TEXT NOT NULL REFERENCES parcours(slug) ON DELETE CASCADE,
+    position      INTEGER NOT NULL DEFAULT 0,
+    kind          TEXT NOT NULL,
+    ref_slug      TEXT NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS idx_parcours_items ON parcours_items(parcours_slug, position);
+`);
+
+// --- Métadonnées d'activité : colonnes vs contenu -------------------------
+
+const ACTIVITY_META = new Set([
+  'slug', 'type', 'theme', 'title', 'description', 'icon', 'level',
+  'estimatedMinutes', 'timeLimitSeconds', 'status', 'sortOrder',
+]);
+
+function splitActivity(obj) {
+  const content = {};
+  for (const [k, v] of Object.entries(obj)) {
+    if (!ACTIVITY_META.has(k)) content[k] = v;
+  }
+  return content;
+}
+
+// --- Amorçage (seed) ------------------------------------------------------
+
+function seedThemes() {
+  const count = db.prepare('SELECT COUNT(*) AS n FROM themes').get().n;
+  if (count > 0) return;
+  const path = join(DATA, 'themes.json');
+  if (!existsSync(path)) return;
+  const { themes = [] } = JSON.parse(readFileSync(path, 'utf8'));
+  const ins = db.prepare(
+    `INSERT INTO themes (id, label, short, icon, color, description, sort_order)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`
+  );
+  themes.forEach((t, i) =>
+    ins.run(t.id, t.label, t.short ?? null, t.icon ?? null, t.color ?? null, t.description ?? null, i));
+}
+
+function readJsonDir(dir) {
+  const full = join(DATA, dir);
+  if (!existsSync(full)) return [];
+  return readdirSync(full)
+    .filter((f) => f.endsWith('.json'))
+    .map((f) => {
+      try { return JSON.parse(readFileSync(join(full, f), 'utf8')); }
+      catch (e) { console.error(`[content] ${dir}/${f} illisible :`, e.message); return null; }
+    })
+    .filter(Boolean);
+}
+
+function seedActivities() {
+  const count = db.prepare('SELECT COUNT(*) AS n FROM activities').get().n;
+  if (count > 0) return;
+  const items = readJsonDir('activities');
+  items.forEach((a, i) => {
+    if (!a.slug || !a.type || !a.title) return;
+    rawInsertActivity({
+      slug: a.slug, type: a.type, theme: a.theme ?? null, title: a.title,
+      description: a.description ?? null, icon: a.icon ?? null, level: a.level ?? null,
+      estimatedMinutes: a.estimatedMinutes ?? null, timeLimitSeconds: a.timeLimitSeconds ?? null,
+      status: a.status ?? 'published', sortOrder: i, content: splitActivity(a),
+    });
+  });
+}
+
+function seedLessons() {
+  const count = db.prepare('SELECT COUNT(*) AS n FROM lessons').get().n;
+  if (count > 0) return;
+  const items = readJsonDir('lessons');
+  items.forEach((l, i) => {
+    if (!l.slug || !l.title) return;
+    rawInsertLesson({
+      slug: l.slug, theme: l.theme ?? null, title: l.title, description: l.description ?? null,
+      icon: l.icon ?? null, category: l.category ?? 'lecon', estimatedMinutes: l.estimatedMinutes ?? null,
+      status: l.status ?? 'published', body: l.body ?? '', sortOrder: i,
+    });
+  });
+}
+
+function seedParcours() {
+  const count = db.prepare('SELECT COUNT(*) AS n FROM parcours').get().n;
+  if (count > 0) return;
+  const items = readJsonDir('parcours');
+  items.forEach((p, i) => {
+    if (!p.slug || !p.title) return;
+    rawInsertParcours({
+      slug: p.slug, theme: p.theme ?? null, title: p.title, description: p.description ?? null,
+      icon: p.icon ?? null, status: p.status ?? 'published', sortOrder: i,
+    });
+    (p.items || []).forEach((it, pos) => {
+      if (!it.kind || !it.ref) return;
+      db.prepare('INSERT INTO parcours_items (parcours_slug, position, kind, ref_slug) VALUES (?, ?, ?, ?)')
+        .run(p.slug, pos, it.kind, it.ref);
+    });
+  });
+}
+
+export function seedFromFiles() {
+  seedThemes();
+  seedActivities();
+  seedLessons();
+  seedParcours();
+}
+
+// --- Insertions bas niveau ------------------------------------------------
+
+function rawInsertActivity(a) {
+  const now = nowIso();
+  db.prepare(
+    `INSERT INTO activities
+       (slug, type, theme, title, description, icon, level, estimated_minutes,
+        time_limit_seconds, status, content, sort_order, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  ).run(a.slug, a.type, a.theme, a.title, a.description, a.icon, a.level,
+    a.estimatedMinutes, a.timeLimitSeconds, a.status,
+    JSON.stringify(a.content || {}), a.sortOrder ?? 0, now, now);
+}
+
+function rawInsertLesson(l) {
+  const now = nowIso();
+  db.prepare(
+    `INSERT INTO lessons
+       (slug, theme, title, description, icon, category, estimated_minutes, status, body, sort_order, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  ).run(l.slug, l.theme, l.title, l.description, l.icon, l.category,
+    l.estimatedMinutes, l.status, l.body, l.sortOrder ?? 0, now, now);
+}
+
+function rawInsertParcours(p) {
+  const now = nowIso();
+  db.prepare(
+    `INSERT INTO parcours (slug, theme, title, description, icon, status, sort_order, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  ).run(p.slug, p.theme, p.title, p.description, p.icon, p.status, p.sortOrder ?? 0, now, now);
+}
+
+// =========================================================================
+//  THÈMES
+// =========================================================================
+
+export function listThemes() {
+  return db.prepare('SELECT * FROM themes ORDER BY sort_order, label').all()
+    .map((t) => ({ id: t.id, label: t.label, short: t.short, icon: t.icon, color: t.color, description: t.description }));
+}
+
+export function upsertTheme(input) {
+  const id = input.id ? slugify(input.id) : slugify(input.label);
+  if (!id) throw httpError(400, 'Identifiant de thème invalide');
+  const exists = db.prepare('SELECT 1 FROM themes WHERE id = ?').get(id);
+  if (exists) {
+    db.prepare('UPDATE themes SET label=?, short=?, icon=?, color=?, description=? WHERE id=?')
+      .run(input.label, input.short ?? null, input.icon ?? null, input.color ?? null, input.description ?? null, id);
+  } else {
+    const n = db.prepare('SELECT COUNT(*) AS n FROM themes').get().n;
+    db.prepare('INSERT INTO themes (id, label, short, icon, color, description, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?)')
+      .run(id, input.label, input.short ?? null, input.icon ?? null, input.color ?? null, input.description ?? null, n);
+  }
+  return db.prepare('SELECT * FROM themes WHERE id = ?').get(id);
+}
+
+export function deleteTheme(id) {
+  db.prepare('DELETE FROM themes WHERE id = ?').run(id);
+}
+
+// =========================================================================
+//  ACTIVITÉS
+// =========================================================================
+
+function rowToActivity(row, { withContent = true } = {}) {
+  const base = {
+    slug: row.slug, type: row.type, theme: row.theme, title: row.title,
+    description: row.description, icon: row.icon, level: row.level,
+    estimatedMinutes: row.estimated_minutes, timeLimitSeconds: row.time_limit_seconds,
+    status: row.status, sortOrder: row.sort_order,
+    createdAt: row.created_at, updatedAt: row.updated_at,
+  };
+  if (!withContent) return base;
+  let content = {};
+  try { content = JSON.parse(row.content || '{}'); } catch { /* ignore */ }
+  return { ...base, ...content };
+}
+
+function activityLength(content, type) {
+  return content.questions?.length || content.steps?.length || content.challenges?.length || null;
+}
+
+export function listActivityMeta({ includeDrafts = false } = {}) {
+  const rows = db.prepare(
+    `SELECT * FROM activities ${includeDrafts ? '' : "WHERE status = 'published'"}
+     ORDER BY sort_order, title`
+  ).all();
+  return rows.map((r) => {
+    let content = {};
+    try { content = JSON.parse(r.content || '{}'); } catch { /* ignore */ }
+    return {
+      slug: r.slug, type: r.type, theme: r.theme, title: r.title,
+      description: r.description, icon: r.icon, level: r.level,
+      estimatedMinutes: r.estimated_minutes, timeLimitSeconds: r.time_limit_seconds,
+      status: r.status, length: activityLength(content, r.type),
+    };
+  });
+}
+
+export function getActivity(slug, { includeDrafts = false } = {}) {
+  const row = db.prepare(
+    `SELECT * FROM activities WHERE slug = ? ${includeDrafts ? '' : "AND status = 'published'"}`
+  ).get(slug);
+  return row ? rowToActivity(row) : null;
+}
+
+const ACTIVITY_TYPES = new Set(['quiz', 'escape', 'enigma', 'counter']);
+
+export function createActivity(input) {
+  if (!input.title) throw httpError(400, 'Le titre est obligatoire');
+  if (!ACTIVITY_TYPES.has(input.type)) throw httpError(400, 'Type d\'activité invalide');
+  const exists = (s) => !!db.prepare('SELECT 1 FROM activities WHERE slug = ?').get(s);
+  const slug = uniqueSlug(input.slug || input.title, exists);
+  const n = db.prepare('SELECT COUNT(*) AS n FROM activities').get().n;
+  rawInsertActivity({
+    slug, type: input.type, theme: input.theme ?? null, title: input.title,
+    description: input.description ?? null, icon: input.icon ?? null, level: input.level ?? null,
+    estimatedMinutes: toIntOrNull(input.estimatedMinutes), timeLimitSeconds: toIntOrNull(input.timeLimitSeconds),
+    status: input.status === 'draft' ? 'draft' : 'published', sortOrder: n,
+    content: input.content || {},
+  });
+  return getActivity(slug, { includeDrafts: true });
+}
+
+export function updateActivity(slug, input) {
+  const row = db.prepare('SELECT * FROM activities WHERE slug = ?').get(slug);
+  if (!row) throw httpError(404, 'Activité introuvable');
+  let content;
+  try { content = JSON.parse(row.content || '{}'); } catch { content = {}; }
+  if (input.content && typeof input.content === 'object') content = input.content;
+  db.prepare(
+    `UPDATE activities SET
+       type=?, theme=?, title=?, description=?, icon=?, level=?,
+       estimated_minutes=?, time_limit_seconds=?, status=?, content=?, updated_at=?
+     WHERE slug=?`
+  ).run(
+    input.type && ACTIVITY_TYPES.has(input.type) ? input.type : row.type,
+    input.theme ?? row.theme,
+    input.title ?? row.title,
+    input.description ?? row.description,
+    input.icon ?? row.icon,
+    input.level ?? row.level,
+    input.estimatedMinutes !== undefined ? toIntOrNull(input.estimatedMinutes) : row.estimated_minutes,
+    input.timeLimitSeconds !== undefined ? toIntOrNull(input.timeLimitSeconds) : row.time_limit_seconds,
+    input.status ? (input.status === 'draft' ? 'draft' : 'published') : row.status,
+    JSON.stringify(content),
+    nowIso(),
+    slug
+  );
+  return getActivity(slug, { includeDrafts: true });
+}
+
+export function deleteActivity(slug) {
+  db.prepare('DELETE FROM activities WHERE slug = ?').run(slug);
+  db.prepare("DELETE FROM parcours_items WHERE kind='activity' AND ref_slug=?").run(slug);
+}
+
+export function duplicateActivity(slug) {
+  const src = db.prepare('SELECT * FROM activities WHERE slug = ?').get(slug);
+  if (!src) throw httpError(404, 'Activité introuvable');
+  const exists = (s) => !!db.prepare('SELECT 1 FROM activities WHERE slug = ?').get(s);
+  const newSlug = uniqueSlug(src.slug + '-copie', exists);
+  const n = db.prepare('SELECT COUNT(*) AS n FROM activities').get().n;
+  rawInsertActivity({
+    slug: newSlug, type: src.type, theme: src.theme, title: src.title + ' (copie)',
+    description: src.description, icon: src.icon, level: src.level,
+    estimatedMinutes: src.estimated_minutes, timeLimitSeconds: src.time_limit_seconds,
+    status: 'draft', sortOrder: n, content: JSON.parse(src.content || '{}'),
+  });
+  return getActivity(newSlug, { includeDrafts: true });
+}
+
+// =========================================================================
+//  LEÇONS / TUTOS
+// =========================================================================
+
+function rowToLesson(row) {
+  return {
+    slug: row.slug, theme: row.theme, title: row.title, description: row.description,
+    icon: row.icon, category: row.category, estimatedMinutes: row.estimated_minutes,
+    status: row.status, body: row.body, sortOrder: row.sort_order,
+    createdAt: row.created_at, updatedAt: row.updated_at,
+  };
+}
+
+export function listLessonMeta({ includeDrafts = false } = {}) {
+  return db.prepare(
+    `SELECT slug, theme, title, description, icon, category, estimated_minutes, status, sort_order
+     FROM lessons ${includeDrafts ? '' : "WHERE status = 'published'"}
+     ORDER BY sort_order, title`
+  ).all().map((r) => ({
+    slug: r.slug, theme: r.theme, title: r.title, description: r.description,
+    icon: r.icon, category: r.category, estimatedMinutes: r.estimated_minutes, status: r.status,
+  }));
+}
+
+export function getLesson(slug, { includeDrafts = false } = {}) {
+  const row = db.prepare(
+    `SELECT * FROM lessons WHERE slug = ? ${includeDrafts ? '' : "AND status = 'published'"}`
+  ).get(slug);
+  return row ? rowToLesson(row) : null;
+}
+
+export function createLesson(input) {
+  if (!input.title) throw httpError(400, 'Le titre est obligatoire');
+  const exists = (s) => !!db.prepare('SELECT 1 FROM lessons WHERE slug = ?').get(s);
+  const slug = uniqueSlug(input.slug || input.title, exists);
+  const n = db.prepare('SELECT COUNT(*) AS n FROM lessons').get().n;
+  rawInsertLesson({
+    slug, theme: input.theme ?? null, title: input.title, description: input.description ?? null,
+    icon: input.icon ?? null, category: input.category || 'lecon',
+    estimatedMinutes: toIntOrNull(input.estimatedMinutes),
+    status: input.status === 'draft' ? 'draft' : 'published', body: input.body ?? '', sortOrder: n,
+  });
+  return getLesson(slug, { includeDrafts: true });
+}
+
+export function updateLesson(slug, input) {
+  const row = db.prepare('SELECT * FROM lessons WHERE slug = ?').get(slug);
+  if (!row) throw httpError(404, 'Leçon introuvable');
+  db.prepare(
+    `UPDATE lessons SET theme=?, title=?, description=?, icon=?, category=?, estimated_minutes=?, status=?, body=?, updated_at=?
+     WHERE slug=?`
+  ).run(
+    input.theme ?? row.theme, input.title ?? row.title, input.description ?? row.description,
+    input.icon ?? row.icon, input.category ?? row.category,
+    input.estimatedMinutes !== undefined ? toIntOrNull(input.estimatedMinutes) : row.estimated_minutes,
+    input.status ? (input.status === 'draft' ? 'draft' : 'published') : row.status,
+    input.body ?? row.body, nowIso(), slug
+  );
+  return getLesson(slug, { includeDrafts: true });
+}
+
+export function deleteLesson(slug) {
+  db.prepare('DELETE FROM lessons WHERE slug = ?').run(slug);
+  db.prepare("DELETE FROM parcours_items WHERE kind='lesson' AND ref_slug=?").run(slug);
+}
+
+// =========================================================================
+//  PARCOURS
+// =========================================================================
+
+function resolveItems(parcoursSlug, { includeDrafts = false } = {}) {
+  const items = db.prepare(
+    'SELECT * FROM parcours_items WHERE parcours_slug = ? ORDER BY position, id'
+  ).all(parcoursSlug);
+  return items.map((it) => {
+    let ref = null;
+    if (it.kind === 'activity') {
+      const a = db.prepare('SELECT slug, title, icon, type, theme, status FROM activities WHERE slug = ?').get(it.ref_slug);
+      if (a) ref = { slug: a.slug, title: a.title, icon: a.icon, type: a.type, theme: a.theme, status: a.status };
+    } else if (it.kind === 'lesson') {
+      const l = db.prepare('SELECT slug, title, icon, category, theme, status FROM lessons WHERE slug = ?').get(it.ref_slug);
+      if (l) ref = { slug: l.slug, title: l.title, icon: l.icon, category: l.category, theme: l.theme, status: l.status };
+    }
+    return { kind: it.kind, refSlug: it.ref_slug, missing: !ref, ...(ref || {}) };
+  }).filter((it) => includeDrafts || (!it.missing && it.status === 'published'));
+}
+
+export function listParcoursMeta({ includeDrafts = false } = {}) {
+  const rows = db.prepare(
+    `SELECT * FROM parcours ${includeDrafts ? '' : "WHERE status = 'published'"} ORDER BY sort_order, title`
+  ).all();
+  return rows.map((p) => ({
+    slug: p.slug, theme: p.theme, title: p.title, description: p.description,
+    icon: p.icon, status: p.status,
+    steps: db.prepare('SELECT COUNT(*) AS n FROM parcours_items WHERE parcours_slug = ?').get(p.slug).n,
+  }));
+}
+
+export function getParcours(slug, { includeDrafts = false } = {}) {
+  const p = db.prepare(
+    `SELECT * FROM parcours WHERE slug = ? ${includeDrafts ? '' : "AND status = 'published'"}`
+  ).get(slug);
+  if (!p) return null;
+  return {
+    slug: p.slug, theme: p.theme, title: p.title, description: p.description,
+    icon: p.icon, status: p.status, createdAt: p.created_at, updatedAt: p.updated_at,
+    items: resolveItems(slug, { includeDrafts }),
+  };
+}
+
+export function createParcours(input) {
+  if (!input.title) throw httpError(400, 'Le titre est obligatoire');
+  const exists = (s) => !!db.prepare('SELECT 1 FROM parcours WHERE slug = ?').get(s);
+  const slug = uniqueSlug(input.slug || input.title, exists);
+  const n = db.prepare('SELECT COUNT(*) AS n FROM parcours').get().n;
+  rawInsertParcours({
+    slug, theme: input.theme ?? null, title: input.title, description: input.description ?? null,
+    icon: input.icon ?? null, status: input.status === 'draft' ? 'draft' : 'published', sortOrder: n,
+  });
+  if (Array.isArray(input.items)) setParcoursItems(slug, input.items);
+  return getParcours(slug, { includeDrafts: true });
+}
+
+export function updateParcours(slug, input) {
+  const row = db.prepare('SELECT * FROM parcours WHERE slug = ?').get(slug);
+  if (!row) throw httpError(404, 'Parcours introuvable');
+  db.prepare(
+    'UPDATE parcours SET theme=?, title=?, description=?, icon=?, status=?, updated_at=? WHERE slug=?'
+  ).run(
+    input.theme ?? row.theme, input.title ?? row.title, input.description ?? row.description,
+    input.icon ?? row.icon, input.status ? (input.status === 'draft' ? 'draft' : 'published') : row.status,
+    nowIso(), slug
+  );
+  if (Array.isArray(input.items)) setParcoursItems(slug, input.items);
+  return getParcours(slug, { includeDrafts: true });
+}
+
+function setParcoursItems(slug, items) {
+  db.prepare('DELETE FROM parcours_items WHERE parcours_slug = ?').run(slug);
+  const ins = db.prepare('INSERT INTO parcours_items (parcours_slug, position, kind, ref_slug) VALUES (?, ?, ?, ?)');
+  items.forEach((it, pos) => {
+    const kind = it.kind === 'lesson' ? 'lesson' : 'activity';
+    const ref = it.refSlug || it.ref;
+    if (ref) ins.run(slug, pos, kind, ref);
+  });
+}
+
+export function deleteParcours(slug) {
+  db.prepare('DELETE FROM parcours WHERE slug = ?').run(slug);
+}
+
+// --- Divers ---------------------------------------------------------------
+
+export function getPublicCatalog() {
+  return {
+    themes: listThemes(),
+    activities: listActivityMeta(),
+    lessons: listLessonMeta(),
+    parcours: listParcoursMeta(),
+  };
+}
+
+function toIntOrNull(v) {
+  if (v === '' || v == null) return null;
+  const n = parseInt(v, 10);
+  return Number.isFinite(n) ? n : null;
+}
+
+export function httpError(status, message) {
+  const e = new Error(message);
+  e.status = status;
+  return e;
+}
+
+seedFromFiles();

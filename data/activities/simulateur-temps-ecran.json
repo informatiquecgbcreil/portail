@@ -1,0 +1,36 @@
+{
+  "slug": "simulateur-temps-ecran",
+  "type": "counter",
+  "theme": "parentalite-numerique",
+  "title": "Mon temps d'écran de la journée",
+  "description": "Estime ton temps d'écran quotidien pour mieux trouver l'équilibre.",
+  "icon": "📱",
+  "level": "Tout public",
+  "estimatedMinutes": 3,
+  "unit": "minutes / jour",
+  "intro": "Le temps passé devant les écrans n'est pas « bon » ou « mauvais » en soi : tout est question d'équilibre, de contenus et de moments. Règle les curseurs pour visualiser ta journée type, puis découvre des pistes pour des écrans plus sereins.",
+  "inputs": [
+    { "id": "videos", "label": "Vidéos / séries / streaming (minutes)", "type": "range", "min": 0, "max": 360, "step": 15, "default": 60, "factor": 1, "help": "Plateformes vidéo, télé, replay…" },
+    { "id": "jeux", "label": "Jeux vidéo (minutes)", "type": "range", "min": 0, "max": 360, "step": 15, "default": 45, "factor": 1, "help": "Console, ordinateur, mobile." },
+    { "id": "reseaux", "label": "Réseaux sociaux / scroll (minutes)", "type": "range", "min": 0, "max": 360, "step": 15, "default": 60, "factor": 1, "help": "Fil d'actualité, vidéos courtes…" },
+    { "id": "messagerie", "label": "Messagerie / appels vidéo (minutes)", "type": "range", "min": 0, "max": 240, "step": 15, "default": 30, "factor": 1, "help": "Échanges avec les proches." },
+    { "id": "ecran_scolaire", "label": "Écran pour les devoirs / le travail (minutes)", "type": "range", "min": 0, "max": 300, "step": 15, "default": 30, "factor": 1, "help": "Usage utile, mais qui compte aussi pour les yeux." }
+  ],
+  "tiers": [
+    { "max": 120, "label": "Temps mesuré 🍃", "message": "Bel équilibre ! Les écrans gardent une place raisonnable dans ta journée." },
+    { "max": 300, "label": "Temps modéré 🌤️", "message": "Une journée assez classique. Vérifie que les écrans ne grignotent pas le sommeil, les repas ou l'activité physique." },
+    { "max": null, "label": "Temps élevé 🔴", "message": "Les écrans occupent une grande part de ta journée. Quelques pauses et des moments « hors écran » feraient du bien." }
+  ],
+  "tips": [
+    "Instaure des moments sans écran : repas, première heure du matin, avant le coucher.",
+    "Range le téléphone hors de la chambre la nuit pour mieux dormir.",
+    "Privilégie les contenus choisis (un épisode, une partie) plutôt que le défilement infini.",
+    "Active le minuteur intégré du téléphone pour les applis chronophages.",
+    "Remplace 30 minutes d'écran par une activité qui te plaît : sport, lecture, jeu de société, sortie."
+  ],
+  "equivalence": {
+    "label": "h passées devant un écran",
+    "gramsPerUnit": 60,
+    "icon": "🕒"
+  }
+}
