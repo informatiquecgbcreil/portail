@@ -1,0 +1,77 @@
+{
+  "slug": "enigmes-developpement-durable",
+  "type": "enigma",
+  "theme": "developpement-durable",
+  "title": "Défis du quotidien durable",
+  "description": "Une série de petits défis pour tester tes connaissances sur les gestes du développement durable.",
+  "icon": "🧩",
+  "level": "Débutant",
+  "estimatedMinutes": 5,
+  "challenges": [
+    {
+      "id": "c1",
+      "format": "truefalse",
+      "statement": "Le développement durable cherche à répondre aux besoins d'aujourd'hui sans empêcher les générations futures de répondre aux leurs.",
+      "answer": true,
+      "explanation": "C'est la définition de référence (rapport Brundtland, 1987). Le développement durable concilie trois piliers : l'environnement, le social et l'économie."
+    },
+    {
+      "id": "c2",
+      "format": "choice",
+      "question": "Parmi ces gestes, lequel réduit le PLUS le gaspillage alimentaire à la maison ?",
+      "choices": [
+        { "id": "a", "text": "Jeter dès la date « à consommer de préférence avant le » dépassée" },
+        { "id": "b", "text": "Planifier ses repas et cuisiner les restes" },
+        { "id": "c", "text": "Acheter en grande quantité « au cas où »" }
+      ],
+      "answer": "b",
+      "explanation": "Planifier ses repas et accommoder les restes évite d'acheter et de jeter trop. La mention « à consommer de préférence avant » indique une qualité optimale, pas un danger : le produit reste souvent consommable après."
+    },
+    {
+      "id": "c3",
+      "format": "choice",
+      "question": "Dans la hiérarchie des bons gestes, quel est le geste le plus efficace ?",
+      "choices": [
+        { "id": "a", "text": "Recycler" },
+        { "id": "b", "text": "Réduire (consommer moins, réparer, réutiliser)" },
+        { "id": "c", "text": "Jeter à la poubelle normale" }
+      ],
+      "answer": "b",
+      "explanation": "La règle des « 3R » se lit dans l'ordre : Réduire, puis Réutiliser, puis Recycler. Le meilleur déchet est celui qu'on ne produit pas. Recycler est utile, mais arrive après réduire et réutiliser."
+    },
+    {
+      "id": "c4",
+      "format": "truefalse",
+      "statement": "Laisser ses appareils en veille ne consomme aucune électricité.",
+      "answer": false,
+      "explanation": "Faux : les veilles consomment en continu et peuvent représenter une part non négligeable de la facture. Une multiprise à interrupteur permet de tout couper facilement."
+    },
+    {
+      "id": "c5",
+      "format": "choice",
+      "question": "Quel mode de déplacement émet le moins de gaz à effet de serre pour un court trajet en ville ?",
+      "choices": [
+        { "id": "a", "text": "La voiture individuelle thermique" },
+        { "id": "b", "text": "La marche ou le vélo" },
+        { "id": "c", "text": "Le scooter thermique" }
+      ],
+      "answer": "b",
+      "explanation": "La marche et le vélo n'émettent quasiment rien, sont bons pour la santé et souvent plus rapides en ville sur de courtes distances. Les transports en commun sont aussi un excellent choix."
+    },
+    {
+      "id": "c6",
+      "format": "text",
+      "question": "Complète le slogan du tri : « Le meilleur déchet, c'est celui qu'on ne ______ pas. »",
+      "accept": ["produit", "produit pas", "fabrique", "cree", "crée", "genere", "génère"],
+      "answer": "produit",
+      "explanation": "« Le meilleur déchet, c'est celui qu'on ne produit pas. » Réduire à la source reste le geste numéro un du développement durable."
+    },
+    {
+      "id": "c7",
+      "format": "truefalse",
+      "statement": "Réparer un objet ou l'acheter d'occasion fait partie d'une démarche d'économie circulaire.",
+      "answer": true,
+      "explanation": "Vrai ! L'économie circulaire vise à prolonger la vie des objets (réparation, réemploi, don, occasion) plutôt que de jeter et racheter. Cela économise des ressources et de l'argent."
+    }
+  ]
+}

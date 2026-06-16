@@ -1,0 +1,52 @@
+{
+  "themes": [
+    {
+      "id": "transition-numerique",
+      "label": "Transition numérique",
+      "short": "Numérique",
+      "icon": "💻",
+      "color": "#3b82f6",
+      "description": "Comprendre et s'approprier les usages du numérique au quotidien."
+    },
+    {
+      "id": "transition-ecologique",
+      "label": "Transition écologique",
+      "short": "Écologie",
+      "icon": "🌱",
+      "color": "#22c55e",
+      "description": "Agir pour réduire son impact sur l'environnement."
+    },
+    {
+      "id": "emi",
+      "label": "Éducation aux médias et à l'information",
+      "short": "EMI",
+      "icon": "📰",
+      "color": "#a855f7",
+      "description": "Décrypter l'information, déjouer les infox et les manipulations."
+    },
+    {
+      "id": "cyber-malveillance",
+      "label": "Cyber-malveillance",
+      "short": "Cybersécurité",
+      "icon": "🛡️",
+      "color": "#ef4444",
+      "description": "Se protéger des arnaques, virus et pièges en ligne."
+    },
+    {
+      "id": "parentalite-numerique",
+      "label": "Parentalité numérique",
+      "short": "Parentalité",
+      "icon": "👨‍👩‍👧",
+      "color": "#f59e0b",
+      "description": "Accompagner les enfants dans leurs usages des écrans."
+    },
+    {
+      "id": "developpement-durable",
+      "label": "Développement durable",
+      "short": "Durabilité",
+      "icon": "♻️",
+      "color": "#14b8a6",
+      "description": "Concilier besoins d'aujourd'hui et ressources de demain."
+    }
+  ]
+}

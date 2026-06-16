@@ -1,0 +1,17 @@
+{
+  "name": "portail-apprenants",
+  "version": "0.1.0",
+  "description": "Portail d'outils ludiques pour apprendre les transitions numérique et écologique, l'EMI, la cyber-malveillance et la parentalité numérique — sans données personnelles, avec suivi anonyme par apprenant.",
+  "type": "module",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server/index.js",
+    "dev": "node --watch --disable-warning=ExperimentalWarning server/index.js",
+    "test": "node --disable-warning=ExperimentalWarning --test"
+  },
+  "dependencies": {}
+}

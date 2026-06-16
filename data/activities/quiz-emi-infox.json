@@ -1,0 +1,109 @@
+{
+  "slug": "quiz-emi-infox",
+  "type": "quiz",
+  "theme": "emi",
+  "title": "Vrai, faux ou intox ?",
+  "description": "Apprends à vérifier une information et à repérer les fausses nouvelles avant de les partager.",
+  "icon": "📰",
+  "level": "Débutant",
+  "estimatedMinutes": 6,
+  "passScore": 70,
+  "questions": [
+    {
+      "id": "q1",
+      "text": "Avant de partager une information surprenante, quel est le meilleur réflexe ?",
+      "choices": [
+        { "id": "a", "text": "La partager vite pour être le premier" },
+        { "id": "b", "text": "Vérifier la source et croiser avec d'autres médias fiables" },
+        { "id": "c", "text": "Regarder si elle a beaucoup de likes" },
+        { "id": "d", "text": "La partager si l'image est impressionnante" }
+      ],
+      "answer": "b",
+      "explanation": "Le nombre de likes ou une belle image ne prouvent rien. On vérifie d'abord QUI dit l'information et si plusieurs sources sérieuses la confirment."
+    },
+    {
+      "id": "q2",
+      "text": "Qu'est-ce qu'une « infox » (ou fake news) ?",
+      "choices": [
+        { "id": "a", "text": "Une information ennuyeuse" },
+        { "id": "b", "text": "Une fausse information présentée comme vraie pour tromper" },
+        { "id": "c", "text": "Une information payante" },
+        { "id": "d", "text": "Une information très ancienne" }
+      ],
+      "answer": "b",
+      "explanation": "Une infox est une fausse information diffusée volontairement pour tromper, faire réagir ou manipuler. Elle joue souvent sur l'émotion (peur, colère, indignation)."
+    },
+    {
+      "id": "q3",
+      "text": "Une photo circule pour « prouver » un événement récent. Comment vérifier qu'elle n'est pas sortie de son contexte ?",
+      "choices": [
+        { "id": "a", "text": "On ne peut jamais vérifier une image" },
+        { "id": "b", "text": "Faire une recherche d'image inversée pour retrouver son origine" },
+        { "id": "c", "text": "Compter le nombre de partages" },
+        { "id": "d", "text": "Regarder si elle est en couleur" }
+      ],
+      "answer": "b",
+      "explanation": "La recherche d'image inversée permet de retrouver où et quand une photo est apparue pour la première fois. Beaucoup d'images « choc » sont en réalité anciennes ou prises ailleurs."
+    },
+    {
+      "id": "q4",
+      "text": "Qu'appelle-t-on une « bulle de filtre » sur les réseaux sociaux ?",
+      "choices": [
+        { "id": "a", "text": "Un bug d'affichage" },
+        { "id": "b", "text": "Un filtre photo amusant" },
+        { "id": "c", "text": "Le fait de ne voir que des contenus qui confortent nos opinions" },
+        { "id": "d", "text": "Une option pour masquer les publicités" }
+      ],
+      "answer": "c",
+      "explanation": "Les algorithmes nous montrent surtout ce qui nous plaît déjà. On finit dans une « bulle » où l'on croit que tout le monde pense comme nous. Varier ses sources aide à en sortir."
+    },
+    {
+      "id": "q5",
+      "text": "Un titre annonce : « Vous n'allez pas CROIRE ce qui arrive ! ». Que t'indique ce type de titre ?",
+      "choices": [
+        { "id": "a", "text": "Que l'information est forcément vraie" },
+        { "id": "b", "text": "Que c'est peut-être un piège à clics (clickbait) à vérifier" },
+        { "id": "c", "text": "Que c'est un article scientifique" },
+        { "id": "d", "text": "Que c'est une source officielle" }
+      ],
+      "answer": "b",
+      "explanation": "Les titres ultra-accrocheurs jouent sur la curiosité pour te faire cliquer (et rapporter de la publicité). Méfiance : un titre racoleur cache souvent un contenu pauvre ou trompeur."
+    },
+    {
+      "id": "q6",
+      "text": "Comment reconnaître une source d'information plutôt fiable ?",
+      "choices": [
+        { "id": "a", "text": "Elle ne cite jamais ses sources" },
+        { "id": "b", "text": "Elle est anonyme et pleine de fautes" },
+        { "id": "c", "text": "Elle signe ses articles, cite ses sources et corrige ses erreurs" },
+        { "id": "d", "text": "Elle promet des révélations chocs chaque jour" }
+      ],
+      "answer": "c",
+      "explanation": "Une source sérieuse est transparente : on sait qui écrit, d'où vient l'information, et elle assume ses corrections. L'anonymat total et les promesses sensationnelles sont des signaux d'alerte."
+    },
+    {
+      "id": "q7",
+      "text": "Qu'est-ce qu'un « deepfake » ?",
+      "choices": [
+        { "id": "a", "text": "Une vidéo en très haute définition" },
+        { "id": "b", "text": "Une vidéo ou un son truqués par intelligence artificielle pour faire dire/faire n'importe quoi à quelqu'un" },
+        { "id": "c", "text": "Un documentaire" },
+        { "id": "d", "text": "Un jeu vidéo réaliste" }
+      ],
+      "answer": "b",
+      "explanation": "Un deepfake imite le visage ou la voix d'une personne grâce à l'IA. Cela peut servir à désinformer. Reste critique, même face à une vidéo qui « semble » authentique."
+    },
+    {
+      "id": "q8",
+      "text": "Tu as un doute sur une information. Quelle démarche est la plus utile ?",
+      "choices": [
+        { "id": "a", "text": "Demander à un seul ami ce qu'il en pense" },
+        { "id": "b", "text": "Consulter des sites de vérification des faits (fact-checking) et plusieurs médias" },
+        { "id": "c", "text": "Suivre mon intuition" },
+        { "id": "d", "text": "Choisir la version la plus partagée" }
+      ],
+      "answer": "b",
+      "explanation": "Recouper plusieurs sources fiables et consulter des rubriques de fact-checking est bien plus solide qu'une intuition ou qu'un avis unique. La vérité ne se décide pas au nombre de partages."
+    }
+  ]
+}

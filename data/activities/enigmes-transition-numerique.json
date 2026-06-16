@@ -1,0 +1,70 @@
+{
+  "slug": "enigmes-transition-numerique",
+  "type": "enigma",
+  "theme": "transition-numerique",
+  "title": "Le numérique pour les curieux",
+  "description": "Des défis express pour comprendre Internet, les données et les outils du quotidien.",
+  "icon": "🧠",
+  "level": "Débutant",
+  "estimatedMinutes": 5,
+  "challenges": [
+    {
+      "id": "c1",
+      "format": "choice",
+      "question": "Quand une donnée est « dans le cloud », où se trouve-t-elle réellement ?",
+      "choices": [
+        { "id": "a", "text": "Dans les nuages, dans le ciel" },
+        { "id": "b", "text": "Sur des serveurs (ordinateurs puissants) dans des centres de données" },
+        { "id": "c", "text": "Uniquement dans mon téléphone" }
+      ],
+      "answer": "b",
+      "explanation": "Le « cloud » (nuage) est une image : tes données sont stockées sur des ordinateurs distants, dans des bâtiments appelés centres de données (data centers), accessibles via Internet."
+    },
+    {
+      "id": "c2",
+      "format": "truefalse",
+      "statement": "Un service numérique « gratuit » l'est toujours vraiment, sans contrepartie.",
+      "answer": false,
+      "explanation": "Faux : quand c'est gratuit, le modèle repose souvent sur tes données personnelles et la publicité. « Si c'est gratuit, c'est parfois vous le produit. » Lis ce que tu acceptes."
+    },
+    {
+      "id": "c3",
+      "format": "choice",
+      "question": "Que veut dire le cadenas 🔒 affiché à gauche de l'adresse d'un site (https) ?",
+      "choices": [
+        { "id": "a", "text": "Que le site est 100 % sûr et fiable" },
+        { "id": "b", "text": "Que la connexion est chiffrée entre toi et le site" },
+        { "id": "c", "text": "Que le site est payant" }
+      ],
+      "answer": "b",
+      "explanation": "Le cadenas indique que la communication est chiffrée (https), donc protégée des regards. Attention : cela ne garantit PAS que le site soit honnête. Un site d'arnaque peut aussi avoir un cadenas."
+    },
+    {
+      "id": "c4",
+      "format": "text",
+      "question": "Quel mot désigne l'ensemble des traces que tu laisses en ligne (publications, recherches, achats…) ? Ton « ______ numérique ».",
+      "accept": ["empreinte", "identite", "identité", "trace", "traces"],
+      "answer": "empreinte",
+      "explanation": "On parle d'« empreinte numérique » (ou identité numérique) : la somme des traces que tu laisses en ligne. Elle se construit avec le temps et peut être difficile à effacer."
+    },
+    {
+      "id": "c5",
+      "format": "truefalse",
+      "statement": "Une intelligence artificielle générative (comme un agent conversationnel) peut se tromper et inventer des informations fausses.",
+      "answer": true,
+      "explanation": "Vrai ! Ces outils produisent un texte plausible, mais peuvent inventer des faits (« hallucinations »). Il faut toujours vérifier leurs réponses auprès de sources fiables."
+    },
+    {
+      "id": "c6",
+      "format": "choice",
+      "question": "Tu veux supprimer un compte en ligne dont tu ne te sers plus. Pourquoi est-ce une bonne idée ?",
+      "choices": [
+        { "id": "a", "text": "Pour réduire les données exposées en cas de piratage du service" },
+        { "id": "b", "text": "Cela accélère Internet pour tout le monde" },
+        { "id": "c", "text": "Cela n'a aucun intérêt" }
+      ],
+      "answer": "a",
+      "explanation": "Moins tu as de comptes inutilisés, moins tes données risquent de fuiter si un service est piraté. Faire le ménage dans ses comptes est un bon réflexe de sobriété et de sécurité."
+    }
+  ]
+}

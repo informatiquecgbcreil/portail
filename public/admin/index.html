@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Espace formateur — Portail des apprenants</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Retour au portail">
+      <span class="brand-logo" aria-hidden="true">📊</span>
+      <span class="brand-text">
+        <strong>Espace formateur</strong>
+        <small>Suivi pédagogique anonyme</small>
+      </span>
+    </a>
+    <nav class="site-nav">
+      <a href="/" class="nav-link">← Le portail</a>
+      <button id="logout" class="nav-link" type="button" hidden>Se déconnecter</button>
+    </nav>
+  </header>
+
+  <main id="main" class="site-main" tabindex="-1">
+    <div id="view" class="view"></div>
+  </main>
+
+  <footer class="site-footer">
+    <p>🔒 Les apprenants sont identifiés par un code anonyme. Aucune donnée personnelle n'est collectée.</p>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="/admin/admin.js"></script>
+</body>
+</html>
