@@ -1,0 +1,78 @@
+{
+  "slug": "escape-phishing",
+  "type": "escape",
+  "theme": "cyber-malveillance",
+  "title": "Mission : l'email piégé",
+  "description": "Un escape game numérique. Résous chaque énigme pour déjouer une arnaque par email et sauver le compte de Léa.",
+  "icon": "🗝️",
+  "level": "Débutant",
+  "estimatedMinutes": 12,
+  "intro": "Léa a reçu un email alarmant de sa « banque ». En 4 étapes, mène l'enquête, repère les pièges et bloque l'arnaque avant qu'il ne soit trop tard. Chaque bonne réponse débloque la salle suivante.",
+  "steps": [
+    {
+      "id": "s1",
+      "title": "Salle 1 — L'expéditeur suspect",
+      "narrative": "L'email vient de : « service-securite@ma-banque-verif.com ». La vraie banque de Léa écrit toujours depuis « @mabanque.fr ».",
+      "puzzle": {
+        "type": "choice",
+        "prompt": "Que révèle cette adresse d'expéditeur ?",
+        "choices": [
+          { "id": "a", "text": "Rien d'anormal, c'est la banque" },
+          { "id": "b", "text": "Le nom de domaine est différent du vrai : c'est un signe d'arnaque" },
+          { "id": "c", "text": "L'email est forcément un cadeau" }
+        ],
+        "solution": "b",
+        "hint": "Compare bien ce qui se trouve APRÈS le @ avec le vrai domaine « mabanque.fr ».",
+        "success": "Bien vu ! Le domaine « ma-banque-verif.com » n'est pas celui de la banque. Premier piège démasqué. La porte s'ouvre…"
+      }
+    },
+    {
+      "id": "s2",
+      "title": "Salle 2 — Le message qui fait peur",
+      "narrative": "Le message dit : « URGENT ! Votre compte sera SUSPENDU dans 24h. Cliquez immédiatement pour le réactiver. »",
+      "puzzle": {
+        "type": "choice",
+        "prompt": "Quelle technique de manipulation est utilisée ici ?",
+        "choices": [
+          { "id": "a", "text": "L'urgence et la peur, pour te faire agir sans réfléchir" },
+          { "id": "b", "text": "L'humour" },
+          { "id": "c", "text": "La politesse excessive" }
+        ],
+        "solution": "a",
+        "hint": "Pourquoi écrire « URGENT » et « 24h » en majuscules ? Quelle émotion cela provoque-t-il ?",
+        "success": "Exact ! Les arnaqueurs créent un sentiment d'urgence pour court-circuiter ta réflexion. Reste calme : une vraie banque ne menace pas ainsi. Salle suivante !"
+      }
+    },
+    {
+      "id": "s3",
+      "title": "Salle 3 — Le lien caché",
+      "narrative": "En survolant le bouton « Réactiver mon compte », une adresse apparaît en bas de l'écran : http://secure-login.mabank-verif.ru/connexion",
+      "puzzle": {
+        "type": "text",
+        "prompt": "Le code d'accès de cette salle est l'EXTENSION du nom de domaine de ce lien (les 2 lettres après le point final du domaine, ex. « fr », « com »…). Tape-la :",
+        "solution": "ru",
+        "accept": [".ru", "ru "],
+        "hint": "Regarde la fin du domaine « mabank-verif.ru » : quelle est l'extension du pays ?",
+        "success": "Bravo ! L'extension « .ru » et le domaine bidon confirment le piège. Toujours survoler un lien AVANT de cliquer pour voir où il mène vraiment. Dernière salle !"
+      }
+    },
+    {
+      "id": "s4",
+      "title": "Salle 4 — La bonne décision",
+      "narrative": "Léa a tout repéré. Il ne reste qu'à agir correctement pour clore l'incident.",
+      "puzzle": {
+        "type": "choice",
+        "prompt": "Quelle est la meilleure action finale ?",
+        "choices": [
+          { "id": "a", "text": "Cliquer quand même, juste pour vérifier" },
+          { "id": "b", "text": "Répondre à l'email avec ses identifiants" },
+          { "id": "c", "text": "Ne pas cliquer, signaler l'email comme hameçonnage et, en cas de doute, contacter la banque via son site/numéro officiel" }
+        ],
+        "solution": "c",
+        "hint": "On ne clique pas, on ne répond pas. Comment vérifier de façon sûre ? Par un canal OFFICIEL.",
+        "success": "Mission accomplie ! 🎉 Tu as déjoué l'arnaque sans donner la moindre information. Léa est en sécurité grâce à toi, cyber-enquêteur !"
+      }
+    }
+  ],
+  "outro": "Tu as bouclé la mission ! Retiens les 4 réflexes : vérifier l'expéditeur, se méfier de l'urgence, survoler les liens, et passer par un canal officiel en cas de doute. Pour signaler un email frauduleux : Signal Spam et cybermalveillance.gouv.fr."
+}

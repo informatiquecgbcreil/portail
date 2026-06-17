@@ -1,0 +1,109 @@
+{
+  "slug": "quiz-cybersecurite",
+  "type": "quiz",
+  "theme": "cyber-malveillance",
+  "title": "Cyber-héros : déjoue les pièges",
+  "description": "Mots de passe, arnaques, virus… Teste tes réflexes pour rester en sécurité en ligne.",
+  "icon": "🛡️",
+  "level": "Débutant",
+  "estimatedMinutes": 6,
+  "passScore": 70,
+  "questions": [
+    {
+      "id": "q1",
+      "text": "Quel mot de passe est le plus difficile à pirater ?",
+      "choices": [
+        { "id": "a", "text": "123456" },
+        { "id": "b", "text": "Le prénom de mon chien" },
+        { "id": "c", "text": "Cheval-Bleu-Tomate-42 !" },
+        { "id": "d", "text": "azerty" }
+      ],
+      "answer": "c",
+      "explanation": "Une « phrase de passe » longue, qui mélange des mots inattendus, des chiffres et un symbole, est bien plus solide qu'un mot court ou évident. Plus c'est long, mieux c'est !"
+    },
+    {
+      "id": "q2",
+      "text": "Tu reçois un SMS : « Votre colis est bloqué, payez 1 € ici : http://suivi-colis-rapide.xyz ». Que fais-tu ?",
+      "choices": [
+        { "id": "a", "text": "Je clique vite pour ne pas perdre mon colis" },
+        { "id": "b", "text": "Je ne clique pas et je vérifie directement sur le site officiel du transporteur" },
+        { "id": "c", "text": "Je réponds STOP au numéro" },
+        { "id": "d", "text": "Je transfère le SMS à mes amis" }
+      ],
+      "answer": "b",
+      "explanation": "C'est une arnaque classique (hameçonnage). On ne clique jamais sur ce genre de lien : on se rend soi-même sur le site officiel pour vérifier. Un faux site cherche à voler tes informations bancaires."
+    },
+    {
+      "id": "q3",
+      "text": "Qu'est-ce que la « double authentification » (ou validation en deux étapes) ?",
+      "choices": [
+        { "id": "a", "text": "Devoir taper deux fois son mot de passe" },
+        { "id": "b", "text": "Un second code (par SMS ou appli) en plus du mot de passe" },
+        { "id": "c", "text": "Avoir deux comptes différents" },
+        { "id": "d", "text": "Se connecter sur deux appareils" }
+      ],
+      "answer": "b",
+      "explanation": "La double authentification ajoute une seconde barrière (un code temporaire). Même si quelqu'un vole ton mot de passe, il ne peut pas entrer sans ce second code. Active-la sur tes comptes importants !"
+    },
+    {
+      "id": "q4",
+      "text": "Une mise à jour de ton téléphone ou de tes applis est proposée. Pourquoi est-ce important de l'installer ?",
+      "choices": [
+        { "id": "a", "text": "Pour avoir de nouvelles couleurs" },
+        { "id": "b", "text": "Ça ne sert à rien, on peut toujours reporter" },
+        { "id": "c", "text": "Elle corrige des failles de sécurité utilisées par les pirates" },
+        { "id": "d", "text": "Pour utiliser plus de batterie" }
+      ],
+      "answer": "c",
+      "explanation": "Les mises à jour bouchent les « trous » de sécurité découverts. Les repousser, c'est laisser une porte ouverte aux pirates. Mieux vaut les installer rapidement."
+    },
+    {
+      "id": "q5",
+      "text": "Tu es dans un café et tu te connectes au Wi-Fi gratuit ouvert. Que vaut-il mieux éviter ?",
+      "choices": [
+        { "id": "a", "text": "Lire les actualités" },
+        { "id": "b", "text": "Regarder une vidéo" },
+        { "id": "c", "text": "Faire un achat avec ta carte bancaire" },
+        { "id": "d", "text": "Consulter la météo" }
+      ],
+      "answer": "c",
+      "explanation": "Sur un Wi-Fi public ouvert, tes données peuvent être interceptées. Évite les opérations sensibles (banque, achats). Utilise plutôt ta connexion mobile (4G/5G) ou un VPN de confiance."
+    },
+    {
+      "id": "q6",
+      "text": "Un « rançongiciel » (ransomware), c'est quoi ?",
+      "choices": [
+        { "id": "a", "text": "Un jeu vidéo" },
+        { "id": "b", "text": "Un virus qui bloque tes fichiers et réclame de l'argent" },
+        { "id": "c", "text": "Une publicité" },
+        { "id": "d", "text": "Un type de mot de passe" }
+      ],
+      "answer": "b",
+      "explanation": "Un rançongiciel chiffre tes fichiers et exige une rançon pour les « libérer ». La meilleure protection : faire des sauvegardes régulières et ne jamais payer (cela n'offre aucune garantie)."
+    },
+    {
+      "id": "q7",
+      "text": "Un « ami » t'écrit sur un réseau social : « Je suis bloqué, peux-tu m'envoyer un code reçu par SMS ? ». Que fais-tu ?",
+      "choices": [
+        { "id": "a", "text": "J'envoie le code, c'est mon ami" },
+        { "id": "b", "text": "Je refuse : un code reçu par SMS ne se partage jamais" },
+        { "id": "c", "text": "J'envoie aussi mon mot de passe pour aider" },
+        { "id": "d", "text": "Je demande de l'argent en échange" }
+      ],
+      "answer": "b",
+      "explanation": "Le compte de ton ami est sûrement piraté. Un code de validation ne se partage JAMAIS : c'est la clé de tes comptes. En cas de doute, contacte la personne par un autre moyen."
+    },
+    {
+      "id": "q8",
+      "text": "En cas d'arnaque ou de piratage en France, quel service public peut t'aider gratuitement ?",
+      "choices": [
+        { "id": "a", "text": "cybermalveillance.gouv.fr" },
+        { "id": "b", "text": "Le service après-vente de mon téléphone" },
+        { "id": "c", "text": "Personne, c'est trop tard" },
+        { "id": "d", "text": "Mon opérateur uniquement" }
+      ],
+      "answer": "a",
+      "explanation": "Le dispositif national cybermalveillance.gouv.fr assiste les victimes, donne des conseils et oriente vers les bons interlocuteurs. Pense aussi à signaler et, si besoin, à porter plainte."
+    }
+  ]
+}

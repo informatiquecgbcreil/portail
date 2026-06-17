@@ -1,0 +1,11 @@
+{
+  "slug": "lecon-numerique-responsable",
+  "theme": "transition-ecologique",
+  "title": "Le numérique a un impact : agissons",
+  "description": "Comprendre l'empreinte du numérique et adopter des gestes sobres.",
+  "icon": "🌍",
+  "category": "lecon",
+  "estimatedMinutes": 5,
+  "status": "published",
+  "body": "# Le numérique a un impact : agissons\n\nEnvoyer un message, regarder une vidéo, stocker des photos… tout cela semble immatériel. Pourtant, le numérique représente une part croissante de notre empreinte environnementale.\n\n## D'où vient l'impact ?\n\n- **La fabrication des appareils** (smartphones, ordinateurs) : c'est souvent la plus grosse part ! Extraire les métaux et fabriquer un appareil coûte très cher à la planète.\n- **Les centres de données** qui stockent et font tourner nos services en continu.\n- **Les réseaux** qui transportent les données.\n\n## La vidéo, grande gourmande\n\nLe streaming vidéo représente une énorme partie du trafic Internet. Baisser la qualité (HD plutôt que 4K) ou télécharger ce qu'on réécoute souvent change vraiment les choses.\n\n## Mes gestes sobres\n\n- Je **garde mes appareils plus longtemps** et je les répare.\n- J'achète **reconditionné** plutôt que neuf quand c'est possible.\n- Je **baisse la qualité vidéo** quand le détail n'est pas utile.\n- Je **fais le tri** dans mes fichiers et mes emails.\n- Je privilégie le **Wi-Fi** à la 4G/5G.\n\n## À retenir\n\nLe geste le plus écologique, c'est de **faire durer** ses appareils. Estimez votre empreinte avec le simulateur **Mon empreinte numérique du jour**."
+}

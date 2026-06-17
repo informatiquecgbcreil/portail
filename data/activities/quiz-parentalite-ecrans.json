@@ -1,0 +1,109 @@
+{
+  "slug": "quiz-parentalite-ecrans",
+  "type": "quiz",
+  "theme": "parentalite-numerique",
+  "title": "Écrans en famille : trouver l'équilibre",
+  "description": "Des repères simples pour accompagner les enfants dans leurs usages du numérique.",
+  "icon": "👨‍👩‍👧",
+  "level": "Tout public",
+  "estimatedMinutes": 6,
+  "passScore": 70,
+  "questions": [
+    {
+      "id": "q1",
+      "text": "Quel principe aide le plus à un usage sain des écrans en famille ?",
+      "choices": [
+        { "id": "a", "text": "Interdire totalement les écrans" },
+        { "id": "b", "text": "Définir ensemble des règles claires et des moments sans écran" },
+        { "id": "c", "text": "Laisser chacun faire ce qu'il veut" },
+        { "id": "d", "text": "Donner une tablette dès le plus jeune âge pour occuper l'enfant" }
+      ],
+      "answer": "b",
+      "explanation": "Ni interdiction totale, ni laisser-faire : des règles partagées et des temps protégés (repas, coucher) aident l'enfant à se repérer. L'adulte montre l'exemple."
+    },
+    {
+      "id": "q2",
+      "text": "Pourquoi éviter les écrans avant le coucher des enfants ?",
+      "choices": [
+        { "id": "a", "text": "Cela use l'écran" },
+        { "id": "b", "text": "La lumière et l'excitation perturbent l'endormissement et le sommeil" },
+        { "id": "c", "text": "Cela n'a aucun effet" },
+        { "id": "d", "text": "Pour économiser la batterie" }
+      ],
+      "answer": "b",
+      "explanation": "La lumière des écrans et les contenus stimulants retardent l'endormissement et dégradent le sommeil. Un rituel calme sans écran avant le coucher est précieux."
+    },
+    {
+      "id": "q3",
+      "text": "Le « contrôle parental », à quoi sert-il principalement ?",
+      "choices": [
+        { "id": "a", "text": "À espionner en cachette son enfant" },
+        { "id": "b", "text": "À filtrer les contenus inadaptés et encadrer le temps d'écran" },
+        { "id": "c", "text": "À accélérer Internet" },
+        { "id": "d", "text": "À supprimer toutes les applis" }
+      ],
+      "answer": "b",
+      "explanation": "Le contrôle parental aide à bloquer les contenus choquants et à poser des limites de temps. Il fonctionne d'autant mieux qu'il s'accompagne de dialogue, plutôt que de surveillance cachée."
+    },
+    {
+      "id": "q4",
+      "text": "Les jeux et réseaux indiquent souvent un âge minimum (ex. PEGI, mentions « 13+ »). Pourquoi ?",
+      "choices": [
+        { "id": "a", "text": "C'est une simple suggestion sans importance" },
+        { "id": "b", "text": "Pour protéger l'enfant de contenus ou contacts inadaptés à son âge" },
+        { "id": "c", "text": "Pour vendre plus cher" },
+        { "id": "d", "text": "Pour faire joli" }
+      ],
+      "answer": "b",
+      "explanation": "Ces âges signalent des contenus (violence, achats, contacts entre inconnus) qui ne conviennent pas aux plus jeunes. Les respecter est un vrai repère de protection."
+    },
+    {
+      "id": "q5",
+      "text": "Votre enfant est confronté à du harcèlement en ligne. Quelle est la bonne attitude ?",
+      "choices": [
+        { "id": "a", "text": "Lui confisquer le téléphone et ne plus en parler" },
+        { "id": "b", "text": "L'écouter, conserver des preuves (captures), signaler et en parler à des adultes ressources" },
+        { "id": "c", "text": "Lui dire de répondre par la violence" },
+        { "id": "d", "text": "Ignorer, ça passera tout seul" }
+      ],
+      "answer": "b",
+      "explanation": "On écoute sans culpabiliser l'enfant, on garde des preuves, on signale le contenu, et on s'appuie sur des ressources (établissement, 3018). Confisquer ou ignorer aggrave souvent la situation."
+    },
+    {
+      "id": "q6",
+      "text": "En France, quel numéro gratuit aide en cas de harcèlement entre élèves, y compris en ligne ?",
+      "choices": [
+        { "id": "a", "text": "Le 3018" },
+        { "id": "b", "text": "Le 15" },
+        { "id": "c", "text": "Le 118 218" },
+        { "id": "d", "text": "Aucun numéro n'existe" }
+      ],
+      "answer": "a",
+      "explanation": "Le 3018 est le numéro national contre les violences numériques (harcèlement, chantage, comptes piratés). Gratuit, confidentiel, avec aussi une appli et un tchat."
+    },
+    {
+      "id": "q7",
+      "text": "Publier des photos de son enfant sur les réseaux (le « sharenting »), quelle précaution prendre ?",
+      "choices": [
+        { "id": "a", "text": "Aucune, ce sont mes photos" },
+        { "id": "b", "text": "Réfléchir à sa vie privée future, limiter la diffusion et demander son avis quand il grandit" },
+        { "id": "c", "text": "Toujours géolocaliser les photos" },
+        { "id": "d", "text": "Publier en public pour avoir plus de likes" }
+      ],
+      "answer": "b",
+      "explanation": "Ces images construisent l'identité numérique de l'enfant pour des années. On limite la diffusion, on évite les situations gênantes et la géolocalisation, et on respecte son avis en grandissant."
+    },
+    {
+      "id": "q8",
+      "text": "Quelle habitude de l'adulte a le plus d'influence sur le rapport de l'enfant aux écrans ?",
+      "choices": [
+        { "id": "a", "text": "Le modèle que l'adulte donne lui-même au quotidien" },
+        { "id": "b", "text": "La marque du téléphone" },
+        { "id": "c", "text": "Le nombre d'applications installées" },
+        { "id": "d", "text": "La couleur de la coque" }
+      ],
+      "answer": "a",
+      "explanation": "Les enfants imitent. Un adulte souvent sur son téléphone transmet ce modèle. Montrer soi-même des usages mesurés (temps sans écran, attention aux autres) vaut mille discours."
+    }
+  ]
+}

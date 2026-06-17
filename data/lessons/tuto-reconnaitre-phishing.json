@@ -1,0 +1,11 @@
+{
+  "slug": "tuto-reconnaitre-phishing",
+  "theme": "cyber-malveillance",
+  "title": "Tuto : repérer un email ou SMS frauduleux",
+  "description": "5 signes qui trahissent une tentative d'hameçonnage (phishing).",
+  "icon": "🎣",
+  "category": "tuto",
+  "estimatedMinutes": 5,
+  "status": "published",
+  "body": "# Repérer un message frauduleux en 5 signes\n\nL'**hameçonnage** (ou *phishing*) consiste à se faire passer pour un organisme de confiance (banque, impôts, transporteur…) afin de vous voler des informations. Voici comment le démasquer.\n\n## 1. L'expéditeur est bizarre\n\nRegardez l'adresse **après le @**. `service@mabanque-verif.com` n'est pas `mabanque.fr`. Un nom de domaine inhabituel = méfiance.\n\n## 2. Le message crée l'urgence\n\n*« Votre compte sera SUSPENDU dans 24h ! »* La peur et l'urgence servent à vous faire agir **sans réfléchir**.\n\n## 3. Les liens sont suspects\n\n**Survolez** un lien (sans cliquer) pour voir où il mène réellement. Une extension étrange (`.ru`, `.xyz`) ou un domaine bizarre doit alerter.\n\n## 4. On vous demande des informations sensibles\n\nAucune banque ne demande votre mot de passe ou code par email ou SMS. **Jamais.**\n\n## 5. La forme cloche\n\nFautes d'orthographe, logo flou, formule de politesse étrange : les arnaques sont souvent mal finies.\n\n## En cas de doute\n\n- Ne cliquez pas, ne répondez pas.\n- Vérifiez en passant par le **site ou le numéro officiel** de l'organisme.\n- Signalez le message (Signal Spam, **cybermalveillance.gouv.fr**).\n\nEntraînez-vous avec l'escape game **Mission : l'email piégé** !"
+}

@@ -1,0 +1,16 @@
+# Dépendances (le projet n'en a pas, mais au cas où)
+node_modules/
+
+# Variables d'environnement
+.env
+.env.local
+
+# Base de données SQLite et ses fichiers annexes
+data/*.db
+data/*.db-shm
+data/*.db-wal
+data/*.sqlite
+
+# Logs et divers
+*.log
+.DS_Store

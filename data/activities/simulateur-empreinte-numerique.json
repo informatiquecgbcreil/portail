@@ -1,0 +1,99 @@
+{
+  "slug": "simulateur-empreinte-numerique",
+  "type": "counter",
+  "theme": "transition-ecologique",
+  "title": "Mon empreinte numérique du jour",
+  "description": "Un compteur ludique pour estimer l'impact carbone de tes usages numériques quotidiens et le réduire.",
+  "icon": "🧮",
+  "level": "Tout public",
+  "estimatedMinutes": 4,
+  "unit": "g CO₂e / jour",
+  "intro": "Le numérique a un coût environnemental bien réel (fabrication des appareils, centres de données, réseaux). Règle les curseurs selon une journée typique pour obtenir un ordre de grandeur. Ces valeurs sont des estimations pédagogiques simplifiées, pour faire prendre conscience — pas un calcul scientifique exact.",
+  "inputs": [
+    {
+      "id": "streaming",
+      "label": "Heures de streaming vidéo (films, séries, plateformes)",
+      "type": "range",
+      "min": 0,
+      "max": 8,
+      "step": 0.5,
+      "default": 2,
+      "factor": 55,
+      "help": "La vidéo représente la plus grosse part du trafic Internet mondial."
+    },
+    {
+      "id": "visio",
+      "label": "Heures de visioconférence (caméra allumée)",
+      "type": "range",
+      "min": 0,
+      "max": 8,
+      "step": 0.5,
+      "default": 1,
+      "factor": 40,
+      "help": "Couper la caméra quand ce n'est pas utile réduit nettement la consommation de données."
+    },
+    {
+      "id": "emails_pj",
+      "label": "Emails avec pièce jointe envoyés",
+      "type": "range",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "default": 5,
+      "factor": 35,
+      "help": "Une pièce jointe lourde multiplie l'empreinte d'un email."
+    },
+    {
+      "id": "recherches",
+      "label": "Recherches sur le web",
+      "type": "range",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 20,
+      "factor": 5,
+      "help": "Aller directement sur un site connu via un favori évite des recherches inutiles."
+    },
+    {
+      "id": "reseaux",
+      "label": "Heures sur les réseaux sociaux / scroll vidéo",
+      "type": "range",
+      "min": 0,
+      "max": 8,
+      "step": 0.5,
+      "default": 1.5,
+      "factor": 45,
+      "help": "Le défilement de vidéos courtes consomme énormément de données."
+    }
+  ],
+  "tiers": [
+    {
+      "max": 250,
+      "label": "Empreinte légère 🍃",
+      "message": "Bravo, tes usages sont sobres ! Continue ainsi et partage tes bonnes pratiques autour de toi."
+    },
+    {
+      "max": 600,
+      "label": "Empreinte modérée 🌤️",
+      "message": "Des usages assez courants. Quelques ajustements (qualité vidéo, caméra coupée) feraient encore baisser ton impact."
+    },
+    {
+      "max": null,
+      "label": "Empreinte élevée 🔥",
+      "message": "Tes usages numériques pèsent lourd aujourd'hui. Bonne nouvelle : de petits gestes peuvent réduire fortement ce chiffre."
+    }
+  ],
+  "tips": [
+    "Baisse la qualité vidéo (HD au lieu de 4K) quand le détail n'est pas indispensable.",
+    "Coupe ta caméra en visio quand ce n'est pas nécessaire.",
+    "Télécharge tes musiques/podcasts préférés plutôt que de les relire en streaming.",
+    "Garde tes appareils plus longtemps : leur fabrication représente l'essentiel de leur empreinte.",
+    "Privilégie le Wi-Fi à la 4G/5G, moins gourmande en énergie à usage égal.",
+    "Fais le tri dans tes fichiers et boîtes mail : du stockage en moins, c'est de l'énergie en moins."
+  ],
+  "equivalence": {
+    "label": "km parcourus en voiture thermique",
+    "gramsPerUnit": 120,
+    "icon": "🚗"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "lecon-mot-de-passe",
+  "theme": "cyber-malveillance",
+  "title": "Créer un mot de passe vraiment solide",
+  "description": "Les règles simples pour des mots de passe difficiles à pirater, sans prise de tête.",
+  "icon": "🔑",
+  "category": "lecon",
+  "estimatedMinutes": 4,
+  "status": "published",
+  "body": "# Créer un mot de passe vraiment solide\n\nUn bon mot de passe est votre première barrière de protection. Pourtant, les plus utilisés au monde restent `123456` ou `azerty`… autant dire des portes grandes ouvertes.\n\n## La règle d'or : la longueur\n\nPlus un mot de passe est **long**, plus il est difficile à deviner. Visez **au moins 12 caractères**.\n\nL'astuce la plus efficace est la **phrase de passe** : assemblez des mots qui n'ont rien à voir.\n\n> Exemple : `Cheval-Bleu-Tomate-42 !` est à la fois facile à retenir et très solide.\n\n## Les bons réflexes\n\n- Un mot de passe **différent** pour chaque compte important.\n- Jamais d'information personnelle (date de naissance, prénom des enfants…).\n- Activez la **double authentification** quand c'est possible.\n- Utilisez un **gestionnaire de mots de passe** pour ne pas avoir à tout retenir.\n\n## À retenir\n\nUn mot de passe **long**, **unique** et **secret** : voilà l'essentiel. Pour aller plus loin, testez vos réflexes avec le quiz **Cyber-héros**."
+}

@@ -1,0 +1,118 @@
+// Tests unitaires du backend : génération de codes anonymes + magasin de
+// contenu (CRUD activités / leçons / parcours / thèmes), sur une base
+// SQLite en mémoire.
+
+process.env.DB_PATH = ':memory:';
+process.env.ADMIN_PASSWORD = 'test';
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { generateCode, generateUniqueCode, normalizeCode } from '../server/lib/codeGenerator.js';
+import { slugify, uniqueSlug } from '../server/lib/slug.js';
+
+const content = await import('../server/content.js');
+
+test('génération de code : format Adjectif-Animal-NNN', () => {
+  for (let i = 0; i < 100; i++) {
+    assert.match(generateCode(), /^[\p{L}]+-[\p{L}]+-\d{3}$/u);
+  }
+});
+
+test('génération de code unique : évite les collisions connues', () => {
+  const taken = new Set();
+  for (let i = 0; i < 50; i++) {
+    const c = generateUniqueCode((x) => taken.has(x));
+    assert.ok(!taken.has(c));
+    taken.add(c);
+  }
+});
+
+test('normalisation d\'un code saisi', () => {
+  assert.equal(normalizeCode('  renard bleu 742 '), 'Renard-Bleu-742');
+  assert.equal(normalizeCode('renard_bleu_742'), 'Renard-Bleu-742');
+});
+
+test('slugify et unicité', () => {
+  assert.equal(slugify('Éducation aux Médias !'), 'education-aux-medias');
+  const taken = new Set(['quiz', 'quiz-2']);
+  assert.equal(uniqueSlug('Quiz', (s) => taken.has(s)), 'quiz-3');
+});
+
+test('amorçage : thèmes et activités chargés depuis les fichiers', () => {
+  assert.ok(content.listThemes().length >= 6, 'au moins 6 thèmes');
+  const acts = content.listActivityMeta();
+  assert.ok(acts.length >= 7, 'au moins 7 activités amorcées');
+  const types = new Set(acts.map((a) => a.type));
+  for (const t of ['quiz', 'escape', 'enigma', 'counter']) assert.ok(types.has(t), `type ${t}`);
+});
+
+test('amorçage : chaque activité référence un thème connu et expose ses réponses', () => {
+  const themeIds = new Set(content.listThemes().map((t) => t.id));
+  for (const meta of content.listActivityMeta()) {
+    assert.ok(themeIds.has(meta.theme), `thème connu pour ${meta.slug}`);
+  }
+  const quiz = content.getActivity('quiz-cybersecurite');
+  assert.ok(quiz.questions.length > 0);
+  for (const q of quiz.questions) {
+    assert.ok(q.choices.some((c) => c.id === q.answer));
+  }
+});
+
+test('CRUD activité : créer, lire, modifier, dupliquer, supprimer', () => {
+  const created = content.createActivity({
+    type: 'quiz', theme: 'emi', title: 'Quiz de test',
+    timeLimitSeconds: 120, status: 'draft',
+    content: { questions: [{ id: 'q1', text: '?', choices: [{ id: 'a', text: 'A' }], answer: 'a', explanation: '' }] },
+  });
+  assert.ok(created.slug);
+  assert.equal(created.status, 'draft');
+  assert.equal(created.timeLimitSeconds, 120);
+  assert.equal(created.questions.length, 1);
+
+  // Brouillon non visible côté public
+  assert.equal(content.getActivity(created.slug), null);
+  assert.ok(content.getActivity(created.slug, { includeDrafts: true }));
+
+  const updated = content.updateActivity(created.slug, { title: 'Quiz modifié', status: 'published' });
+  assert.equal(updated.title, 'Quiz modifié');
+  assert.ok(content.getActivity(created.slug), 'désormais publié et visible');
+
+  const copy = content.duplicateActivity(created.slug);
+  assert.notEqual(copy.slug, created.slug);
+  assert.equal(copy.status, 'draft');
+
+  content.deleteActivity(created.slug);
+  assert.equal(content.getActivity(created.slug, { includeDrafts: true }), null);
+});
+
+test('CRUD leçon : créer et publier', () => {
+  const l = content.createLesson({ title: 'Ma leçon', category: 'tuto', body: '# Titre\nTexte', theme: 'transition-numerique' });
+  assert.equal(l.category, 'tuto');
+  assert.ok(content.getLesson(l.slug));
+  content.deleteLesson(l.slug);
+  assert.equal(content.getLesson(l.slug, { includeDrafts: true }), null);
+});
+
+test('CRUD parcours : items résolus et nettoyés à la suppression d\'activité', () => {
+  const act = content.createActivity({ type: 'quiz', title: 'Étape A', theme: 'emi', content: { questions: [] } });
+  const les = content.createLesson({ title: 'Intro', theme: 'emi', body: 'Bonjour' });
+  const p = content.createParcours({
+    title: 'Mon parcours', theme: 'emi',
+    items: [{ kind: 'lesson', refSlug: les.slug }, { kind: 'activity', refSlug: act.slug }],
+  });
+  const full = content.getParcours(p.slug);
+  assert.equal(full.items.length, 2);
+  assert.equal(full.items[0].kind, 'lesson');
+  assert.equal(full.items[1].slug, act.slug);
+
+  // Supprimer l'activité doit retirer l'item correspondant
+  content.deleteActivity(act.slug);
+  assert.equal(content.getParcours(p.slug).items.length, 1);
+});
+
+test('CRUD thème : upsert et liste', () => {
+  const t = content.upsertTheme({ label: 'Thème test', icon: '🎈', color: '#123456' });
+  assert.equal(t.id, 'theme-test');
+  assert.ok(content.listThemes().some((x) => x.id === 'theme-test'));
+  content.deleteTheme('theme-test');
+});
