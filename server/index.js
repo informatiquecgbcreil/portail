@@ -75,6 +75,8 @@ route('GET', '/api/parcours/:slug', (req, res, { params }) => {
   sendJson(res, 200, p);
 });
 
+route('GET', '/api/glossary', (req, res) => sendJson(res, 200, content.getGlossaryPayload()));
+
 route('POST', '/api/learners', async (req, res) => {
   const body = await readJsonBody(req);
   const theme = typeof body.theme === 'string' ? body.theme : null;
@@ -240,6 +242,17 @@ route('PUT', '/api/admin/themes/:id', admin(async (req, res, { params }) => {
 }));
 route('DELETE', '/api/admin/themes/:id', admin((req, res, { params }) => {
   content.deleteTheme(params.id); sendJson(res, 200, { ok: true });
+}));
+
+// Glossaire
+route('GET', '/api/admin/glossary', admin((req, res) =>
+  sendJson(res, 200, content.getGlossaryPayload())));
+route('POST', '/api/admin/glossary', admin(async (req, res) =>
+  sendJson(res, 201, content.createTerm(await readJsonBody(req)))));
+route('PUT', '/api/admin/glossary/:slug', admin(async (req, res, { params }) =>
+  sendJson(res, 200, content.updateTerm(params.slug, await readJsonBody(req)))));
+route('DELETE', '/api/admin/glossary/:slug', admin((req, res, { params }) => {
+  content.deleteTerm(params.slug); sendJson(res, 200, { ok: true });
 }));
 
 // Import / Export de contenu (packs réutilisables, sans données d'apprenant)

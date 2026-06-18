@@ -58,7 +58,7 @@ Puis ouvrir :
 
 ## 🛠️ Gérer le contenu depuis l'espace formateur
 
-Tout le contenu vit en base SQLite et se gère depuis **`/admin`** (6 onglets) :
+Tout le contenu vit en base SQLite et se gère depuis **`/admin`** (7 onglets) :
 
 - **🎮 Activités** — créer/éditer/dupliquer/supprimer des **quiz**, **escape games**,
   **défis** et **simulateurs** via des formulaires dédiés. Chaque activité peut être
@@ -69,6 +69,9 @@ Tout le contenu vit en base SQLite et se gère depuis **`/admin`** (6 onglets) :
   en direct), catégorisées en *leçon*, *tuto* ou *ressource*.
 - **🛤️ Parcours** — assembler une suite ordonnée d'activités et de leçons ;
   l'apprenant est guidé d'étape en étape avec une barre de progression.
+- **📖 Glossaire** — gérer le **dictionnaire du numérique** présenté aux apprenants :
+  ajouter/éditer/supprimer des termes (définition simple + comparaison imagée +
+  synonymes), classés par catégories.
 - **🎨 Thèmes** — gérer les thématiques (nom, icône, couleur).
 - **🔁 Import / Export** — **sauvegarder** tout le contenu en un fichier JSON, et
   **importer** des packs prêts à l'emploi (voir ci-dessous). L'import ne touche
@@ -95,12 +98,26 @@ Pack fourni :
   intelligence artificielle, arnaques en ligne et citoyenneté numérique.
 
 Le format d'un pack est exactement celui produit par l'**Export** :
-`{ themes[], activities[], lessons[], parcours[] }`.
+`{ themes[], activities[], lessons[], parcours[], glossary[] }`.
+
+## 📖 Glossaire du numérique
+
+Une **page dédiée** (`/#/glossaire`, lien « Glossaire » dans l'en-tête) propose un
+**dictionnaire pour débutants** : chaque terme est expliqué simplement et illustré
+par une **comparaison imagée** du quotidien. La page offre une **recherche**
+instantanée (insensible aux accents, qui cherche aussi dans les synonymes) et deux
+tris : **A → Z** (avec index alphabétique) ou **par thème**. Elle est consultable
+**sans code apprenant**.
+
+Le glossaire est **amorcé automatiquement** depuis `data/glossary.json` (≈ 110
+termes répartis en 8 catégories) — y compris sur une base déjà existante, puisque
+chaque table s'amorce indépendamment. Il s'édite ensuite depuis l'onglet
+**📖 Glossaire** de l'admin et fait partie de l'**Import / Export**.
 
 ### Amorçage (contenu « usine »)
 
-Au **premier démarrage**, si la base est vide, elle est amorcée à partir des
-fichiers JSON de `data/` (`activities/`, `lessons/`, `parcours/`, `themes.json`).
+Au **premier démarrage**, chaque table vide est amorcée à partir des fichiers JSON
+de `data/` (`activities/`, `lessons/`, `parcours/`, `themes.json`, `glossary.json`).
 Ensuite, **la base de données fait foi** : les fichiers servent uniquement de
 contenu initial / d'exemples versionnés. Pour repartir du contenu d'usine,
 supprimez le fichier `data/portail.db` et relancez.
@@ -159,10 +176,11 @@ portail/
 ├── server/                 # Serveur Node natif (API + statique)
 │   ├── index.js            # Routeur HTTP (public + CRUD admin)
 │   ├── db.js               # Suivi : apprenants, événements, tentatives
-│   ├── content.js          # Contenu : activités/leçons/parcours/thèmes + amorçage
+│   ├── content.js          # Contenu : activités/leçons/parcours/thèmes/glossaire + amorçage
 │   └── lib/                # config, codes anonymes, slugs, auth, helpers
 ├── data/
 │   ├── themes.json         # Thématiques (amorçage)
+│   ├── glossary.json       # Glossaire du numérique (amorçage)
 │   ├── activities/*.json   # Activités (amorçage)
 │   ├── lessons/*.json      # Leçons & tutos (amorçage)
 │   ├── parcours/*.json     # Parcours (amorçage)

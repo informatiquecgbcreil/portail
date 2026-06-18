@@ -3,7 +3,7 @@
 
 import { api } from './api.js';
 import { getStoredCode, setStoredCode, clearStoredCode } from './identity.js';
-import { el, mount, toast, confetti } from './ui.js';
+import { el, clear, mount, toast, confetti, normalizeText } from './ui.js';
 import * as quiz from './engines/quiz.js';
 import * as escape from './engines/escape.js';
 import * as enigma from './engines/enigma.js';
@@ -111,6 +111,7 @@ function updateIdentityChip() {
 function currentRoute() {
   const hash = location.hash.replace(/^#/, '') || '/';
   const parts = hash.split('/').filter(Boolean);
+  if (parts[0] === 'glossaire') return { name: 'glossaire' };
   if (parts[0] === 'profil') return { name: 'profil' };
   if (parts[0] === 'activite' && parts[1]) return { name: 'activity', slug: decodeURIComponent(parts[1]) };
   if (parts[0] === 'lecon' && parts[1]) return { name: 'lesson', slug: decodeURIComponent(parts[1]) };
@@ -124,8 +125,10 @@ function setActiveNav(name) {
 
 async function render() {
   app.clearTimer();
-  if (!app.code) { renderOnboarding(); setActiveNav(null); return; }
   const route = currentRoute();
+  // Le glossaire est une ressource de référence : accessible même sans code.
+  if (route.name === 'glossaire') { await renderGlossary(); setActiveNav('glossaire'); return; }
+  if (!app.code) { renderOnboarding(); setActiveNav(null); return; }
   if (route.name === 'profil') { renderProfile(); setActiveNav('profil'); return; }
   if (route.name === 'activity') { await renderActivity(route.slug); setActiveNav('home'); return; }
   if (route.name === 'lesson') { await renderLesson(route.slug); setActiveNav('home'); return; }
@@ -154,6 +157,11 @@ function renderOnboarding() {
     el('div', { class: 'center muted', style: { margin: '0.6rem 0' } }, '— ou —'),
     el('button', { class: 'btn secondary', onclick: showResume }, "J'ai déjà un code"),
     el('div', { id: 'resume-zone' }),
+    el('p', { class: 'center muted', style: { marginTop: '1.4rem' } }, [
+      'Un mot du numérique vous intimide ? ',
+      el('a', { href: '#/glossaire' }, '📖 Feuilletez le glossaire'),
+      ' (sans inscription).',
+    ]),
   ]));
 }
 
@@ -250,6 +258,14 @@ function renderHome() {
   mount(el('div', { class: 'stack' }, [
     el('h1', {}, 'Choisis ton aventure 🎮'),
     el('p', { class: 'lead' }, "Parcours, quiz, escape games, défis, simulateurs et leçons pour apprendre en t'amusant."),
+    el('a', { class: 'glossary-callout', href: '#/glossaire' }, [
+      el('span', { class: 'gc-icon', 'aria-hidden': 'true' }, '📖'),
+      el('span', { class: 'gc-text' }, [
+        el('strong', {}, 'Un mot vous échappe ?'),
+        ' Ouvrez le glossaire : tous les termes du numérique expliqués simplement.',
+      ]),
+      el('span', { class: 'gc-go', 'aria-hidden': 'true' }, '→'),
+    ]),
     filters, ...sections,
   ]));
 }
@@ -494,6 +510,148 @@ async function renderParcours(slug) {
     ]),
     list,
   ]));
+}
+
+// =====================================================================
+//  Glossaire du numérique
+// =====================================================================
+
+const gloss = { categories: [], terms: [], q: '', mode: 'az', loaded: false };
+
+async function renderGlossary() {
+  app.activeParcours = null;
+  if (!gloss.loaded) {
+    mount(el('p', { class: 'empty-state' }, 'Chargement du glossaire…'));
+    try {
+      const data = await api.getGlossary();
+      gloss.categories = data.categories || [];
+      gloss.terms = data.terms || [];
+      gloss.loaded = true;
+    } catch {
+      mount(el('div', { class: 'stack' }, [
+        el('p', { class: 'empty-state' }, 'Glossaire indisponible pour le moment.'),
+        el('a', { class: 'btn secondary', href: '#/' }, '← Retour'),
+      ]));
+      return;
+    }
+  }
+  paintGlossary();
+}
+
+function catMeta(id) {
+  return gloss.categories.find((c) => c.id === id) || { id, label: 'Autres', icon: '•', color: '#64748b' };
+}
+
+function termMatches(t, q) {
+  if (!q) return true;
+  const hay = normalizeText([t.term, t.definition, t.example, (t.aliases || []).join(' ')].join(' '));
+  return q.split(' ').every((word) => hay.includes(word));
+}
+
+function firstLetter(term) {
+  const n = normalizeText(term).toUpperCase();
+  const c = n.charAt(0);
+  return c >= 'A' && c <= 'Z' ? c : '#';
+}
+
+function glossaryTermCard(t) {
+  const c = catMeta(t.category);
+  return el('article', { class: 'glossary-term', id: 'term-' + t.slug }, [
+    el('div', { class: 'gt-head' }, [
+      el('h3', {}, t.term),
+      el('span', { class: 'gt-cat', style: { '--cat': c.color } }, `${c.icon} ${c.label}`),
+    ]),
+    el('p', { class: 'gt-def' }, t.definition),
+    t.example ? el('p', { class: 'gt-ex' }, [el('span', { class: 'gt-ex-icon', 'aria-hidden': 'true' }, '💡 '), t.example]) : null,
+    (t.aliases && t.aliases.length)
+      ? el('p', { class: 'gt-alias' }, [el('span', { class: 'muted' }, 'Aussi appelé : '), t.aliases.join(', ')])
+      : null,
+  ]);
+}
+
+function paintGlossary() {
+  const input = el('input', {
+    type: 'search', value: gloss.q, placeholder: 'Rechercher un mot (ex. cookie, cloud, RGPD…)',
+    'aria-label': 'Rechercher un terme', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false',
+  });
+  const list = el('div', { class: 'glossary-list' });
+  const alpha = el('div', { class: 'glossary-alpha' });
+  const count = el('span', { class: 'glossary-count muted' });
+
+  function build() {
+    clear(list); clear(alpha);
+    const q = normalizeText(gloss.q);
+    const terms = gloss.terms.filter((t) => termMatches(t, q));
+    count.textContent = `${terms.length} terme${terms.length > 1 ? 's' : ''}`;
+
+    if (!terms.length) {
+      alpha.hidden = true;
+      list.append(el('p', { class: 'empty-state' }, `Aucun terme ne correspond à « ${gloss.q} ».`));
+      return;
+    }
+
+    if (gloss.mode === 'az') {
+      alpha.hidden = false;
+      const groups = new Map();
+      for (const t of terms) {
+        const L = firstLetter(t.term);
+        if (!groups.has(L)) groups.set(L, []);
+        groups.get(L).push(t);
+      }
+      const letters = [...groups.keys()].sort();
+      for (const L of letters) {
+        alpha.append(el('button', {
+          class: 'galpha-link', type: 'button',
+          onclick: () => document.getElementById('glo-' + L)?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+        }, L));
+      }
+      for (const L of letters) {
+        list.append(el('h2', { class: 'glossary-letter', id: 'glo-' + L }, L));
+        list.append(el('div', { class: 'glossary-grid' }, groups.get(L).map(glossaryTermCard)));
+      }
+    } else {
+      alpha.hidden = true;
+      for (const c of gloss.categories) {
+        const inCat = terms.filter((t) => t.category === c.id);
+        if (!inCat.length) continue;
+        list.append(el('h2', { class: 'glossary-letter glossary-cat', style: { '--cat': c.color } }, `${c.icon} ${c.label}`));
+        list.append(el('div', { class: 'glossary-grid' }, inCat.map(glossaryTermCard)));
+      }
+      const known = new Set(gloss.categories.map((c) => c.id));
+      const others = terms.filter((t) => !known.has(t.category));
+      if (others.length) {
+        list.append(el('h2', { class: 'glossary-letter' }, '• Autres'));
+        list.append(el('div', { class: 'glossary-grid' }, others.map(glossaryTermCard)));
+      }
+    }
+  }
+
+  input.addEventListener('input', () => { gloss.q = input.value; build(); });
+
+  const azBtn = el('button', { class: 'gtoggle', type: 'button', onclick: () => { gloss.mode = 'az'; setMode(); build(); } }, 'A → Z');
+  const catBtn = el('button', { class: 'gtoggle', type: 'button', onclick: () => { gloss.mode = 'cat'; setMode(); build(); } }, 'Par thème');
+  function setMode() {
+    azBtn.classList.toggle('active', gloss.mode === 'az');
+    catBtn.classList.toggle('active', gloss.mode === 'cat');
+    azBtn.setAttribute('aria-pressed', String(gloss.mode === 'az'));
+    catBtn.setAttribute('aria-pressed', String(gloss.mode === 'cat'));
+  }
+  setMode();
+
+  mount(el('div', { class: 'stack glossary' }, [
+    el('h1', {}, '📖 Le glossaire du numérique'),
+    el('p', { class: 'lead' },
+      "Tous les mots du numérique, expliqués simplement et avec des images du quotidien. "
+      + "Pas de jargon : si un terme vous intimide, il est sûrement ici, sans piège."),
+    el('div', { class: 'glossary-search' }, [el('span', { class: 'gs-icon', 'aria-hidden': 'true' }, '🔎'), input]),
+    el('div', { class: 'glossary-toolbar' }, [
+      el('div', { class: 'gtoggle-group', role: 'group', 'aria-label': "Mode d'affichage" }, [azBtn, catBtn]),
+      count,
+    ]),
+    alpha,
+    list,
+  ]));
+  build();
 }
 
 // =====================================================================

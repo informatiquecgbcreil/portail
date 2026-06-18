@@ -77,7 +77,32 @@ db.exec(`
     ref_slug      TEXT NOT NULL
   );
   CREATE INDEX IF NOT EXISTS idx_parcours_items ON parcours_items(parcours_slug, position);
+
+  CREATE TABLE IF NOT EXISTS glossary (
+    slug        TEXT PRIMARY KEY,
+    term        TEXT NOT NULL,
+    category    TEXT,
+    definition  TEXT NOT NULL,
+    example     TEXT,
+    aliases     TEXT,
+    sort_order  INTEGER DEFAULT 0,
+    created_at  TEXT NOT NULL,
+    updated_at  TEXT NOT NULL
+  );
 `);
+
+// Catégories du glossaire (présentation : libellé, icône, couleur). Source de
+// vérité, renvoyée par l'API et utilisée par les éditeurs.
+export const GLOSSARY_CATEGORIES = [
+  { id: 'internet', label: 'Internet & le Web', icon: '🌐', color: '#3b82f6' },
+  { id: 'materiel', label: 'Matériel & appareils', icon: '💻', color: '#64748b' },
+  { id: 'logiciel', label: 'Logiciels & applications', icon: '🧩', color: '#8b5cf6' },
+  { id: 'donnees', label: 'Données & vie privée', icon: '🔒', color: '#6366f1' },
+  { id: 'securite', label: 'Sécurité & arnaques', icon: '🛡️', color: '#ef4444' },
+  { id: 'reseaux', label: 'Réseaux sociaux & communication', icon: '💬', color: '#ec4899' },
+  { id: 'ia', label: 'Intelligence artificielle', icon: '🤖', color: '#14b8a6' },
+  { id: 'usages', label: 'Usages & culture numérique', icon: '🧭', color: '#f59e0b' },
+];
 
 // --- Métadonnées d'activité : colonnes vs contenu -------------------------
 
@@ -169,11 +194,29 @@ function seedParcours() {
   });
 }
 
+function seedGlossary() {
+  const count = db.prepare('SELECT COUNT(*) AS n FROM glossary').get().n;
+  if (count > 0) return;
+  const path = join(DATA, 'glossary.json');
+  if (!existsSync(path)) return;
+  let data;
+  try { data = JSON.parse(readFileSync(path, 'utf8')); }
+  catch (e) { console.error('[content] glossary.json illisible :', e.message); return; }
+  (data.terms || []).forEach((t, i) => {
+    if (!t.slug || !t.term || !t.definition) return;
+    rawInsertGlossary({
+      slug: t.slug, term: t.term, category: t.category ?? null, definition: t.definition,
+      example: t.example ?? null, aliases: aliasesToStr(t.aliases), sortOrder: i,
+    });
+  });
+}
+
 export function seedFromFiles() {
   seedThemes();
   seedActivities();
   seedLessons();
   seedParcours();
+  seedGlossary();
 }
 
 // --- Insertions bas niveau ------------------------------------------------
@@ -206,6 +249,25 @@ function rawInsertParcours(p) {
     `INSERT INTO parcours (slug, theme, title, description, icon, status, sort_order, created_at, updated_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
   ).run(p.slug, p.theme, p.title, p.description, p.icon, p.status, p.sortOrder ?? 0, now, now);
+}
+
+function rawInsertGlossary(g) {
+  const now = nowIso();
+  db.prepare(
+    `INSERT INTO glossary (slug, term, category, definition, example, aliases, sort_order, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  ).run(g.slug, g.term, g.category, g.definition, g.example, g.aliases, g.sortOrder ?? 0, now, now);
+}
+
+function aliasesToStr(aliases) {
+  if (Array.isArray(aliases)) return aliases.map((a) => String(a).trim()).filter(Boolean).join(', ') || null;
+  if (typeof aliases === 'string') return aliases.trim() || null;
+  return null;
+}
+
+function strToAliases(s) {
+  if (!s) return [];
+  return String(s).split(',').map((a) => a.trim()).filter(Boolean);
 }
 
 // =========================================================================
@@ -500,6 +562,79 @@ export function deleteParcours(slug) {
 }
 
 // =========================================================================
+//  GLOSSAIRE
+// =========================================================================
+
+function rowToTerm(row) {
+  return {
+    slug: row.slug, term: row.term, category: row.category, definition: row.definition,
+    example: row.example, aliases: strToAliases(row.aliases),
+    sortOrder: row.sort_order, createdAt: row.created_at, updatedAt: row.updated_at,
+  };
+}
+
+export function listGlossary() {
+  return db.prepare('SELECT * FROM glossary').all()
+    .map(rowToTerm)
+    .sort((a, b) => a.term.localeCompare(b.term, 'fr', { sensitivity: 'base' }));
+}
+
+// Charge utile publique : termes + métadonnées des catégories.
+export function getGlossaryPayload() {
+  return { categories: GLOSSARY_CATEGORIES, terms: listGlossary() };
+}
+
+export function getTerm(slug) {
+  const row = db.prepare('SELECT * FROM glossary WHERE slug = ?').get(slug);
+  return row ? rowToTerm(row) : null;
+}
+
+export function createTerm(input) {
+  if (!input.term || !String(input.term).trim()) throw httpError(400, 'Le terme est obligatoire');
+  if (!input.definition || !String(input.definition).trim()) throw httpError(400, 'La définition est obligatoire');
+  const exists = (s) => !!db.prepare('SELECT 1 FROM glossary WHERE slug = ?').get(s);
+  const slug = uniqueSlug(input.slug || input.term, exists);
+  const n = db.prepare('SELECT COUNT(*) AS n FROM glossary').get().n;
+  rawInsertGlossary({
+    slug, term: input.term, category: input.category ?? null, definition: input.definition,
+    example: input.example ?? null, aliases: aliasesToStr(input.aliases), sortOrder: n,
+  });
+  return getTerm(slug);
+}
+
+export function updateTerm(slug, input) {
+  const row = db.prepare('SELECT * FROM glossary WHERE slug = ?').get(slug);
+  if (!row) throw httpError(404, 'Terme introuvable');
+  db.prepare(
+    `UPDATE glossary SET term=?, category=?, definition=?, example=?, aliases=?, updated_at=? WHERE slug=?`
+  ).run(
+    input.term ?? row.term, input.category ?? row.category, input.definition ?? row.definition,
+    input.example ?? row.example,
+    input.aliases !== undefined ? aliasesToStr(input.aliases) : row.aliases,
+    nowIso(), slug
+  );
+  return getTerm(slug);
+}
+
+export function deleteTerm(slug) {
+  db.prepare('DELETE FROM glossary WHERE slug = ?').run(slug);
+}
+
+function upsertTermRaw(t) {
+  const exists = db.prepare('SELECT 1 FROM glossary WHERE slug = ?').get(t.slug);
+  if (exists) {
+    db.prepare('UPDATE glossary SET term=?, category=?, definition=?, example=?, aliases=?, updated_at=? WHERE slug=?')
+      .run(t.term, t.category ?? null, t.definition, t.example ?? null, aliasesToStr(t.aliases), nowIso(), t.slug);
+  } else {
+    const n = db.prepare('SELECT COUNT(*) AS n FROM glossary').get().n;
+    rawInsertGlossary({
+      slug: t.slug, term: t.term, category: t.category ?? null, definition: t.definition,
+      example: t.example ?? null, aliases: aliasesToStr(t.aliases), sortOrder: n,
+    });
+  }
+}
+
+// =========================================================================
 //  IMPORT / EXPORT (sauvegarde et partage de packs de contenu)
 // =========================================================================
 
@@ -531,7 +666,12 @@ export function exportContent() {
         .all(p.slug).map((it) => ({ kind: it.kind, ref: it.ref_slug })),
     }));
 
-  return { version: 1, exportedAt: nowIso(), themes, activities, lessons, parcours };
+  const glossary = listGlossary().map((t) => ({
+    slug: t.slug, term: t.term, category: t.category,
+    definition: t.definition, example: t.example, aliases: t.aliases,
+  }));
+
+  return { version: 1, exportedAt: nowIso(), themes, activities, lessons, parcours, glossary };
 }
 
 function upsertActivityRaw(a) {
@@ -600,15 +740,16 @@ export function importContent(bundle, { mode = 'merge' } = {}) {
   const activities = Array.isArray(bundle.activities) ? bundle.activities : [];
   const lessons = Array.isArray(bundle.lessons) ? bundle.lessons : [];
   const parcoursList = Array.isArray(bundle.parcours) ? bundle.parcours : [];
-  if (!themes.length && !activities.length && !lessons.length && !parcoursList.length) {
-    throw httpError(400, 'Aucun contenu à importer (clés attendues : themes, activities, lessons, parcours).');
+  const glossary = Array.isArray(bundle.glossary) ? bundle.glossary : [];
+  if (!themes.length && !activities.length && !lessons.length && !parcoursList.length && !glossary.length) {
+    throw httpError(400, 'Aucun contenu à importer (clés attendues : themes, activities, lessons, parcours, glossary).');
   }
 
-  const counts = { themes: 0, activities: 0, lessons: 0, parcours: 0 };
+  const counts = { themes: 0, activities: 0, lessons: 0, parcours: 0, glossary: 0 };
   db.exec('BEGIN');
   try {
     if (mode === 'replace') {
-      db.exec('DELETE FROM parcours_items; DELETE FROM parcours; DELETE FROM lessons; DELETE FROM activities; DELETE FROM themes;');
+      db.exec('DELETE FROM parcours_items; DELETE FROM parcours; DELETE FROM lessons; DELETE FROM activities; DELETE FROM themes; DELETE FROM glossary;');
     }
     for (const t of themes) {
       if (!t || (!t.id && !t.label)) continue;
@@ -625,6 +766,10 @@ export function importContent(bundle, { mode = 'merge' } = {}) {
     for (const p of parcoursList) {
       if (!p || !p.slug || !p.title) continue;
       upsertParcoursRaw(p); counts.parcours++;
+    }
+    for (const t of glossary) {
+      if (!t || !t.slug || !t.term || !t.definition) continue;
+      upsertTermRaw(t); counts.glossary++;
     }
     db.exec('COMMIT');
   } catch (e) {

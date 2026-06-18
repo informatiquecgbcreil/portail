@@ -130,11 +130,43 @@ const SAMPLE_PACK = {
     slug: 'pack-parcours', theme: 'pack-theme', title: 'Parcours du pack', status: 'published',
     items: [{ kind: 'lesson', ref: 'pack-lecon' }, { kind: 'activity', ref: 'pack-quiz' }],
   }],
+  glossary: [{
+    slug: 'pack-terme', term: 'Terme du pack', category: 'internet',
+    definition: 'Une définition de test.', example: 'Comme un exemple.', aliases: ['alias-test'],
+  }],
 };
 
-test('import (merge) : crée thèmes, activités, leçons et parcours', () => {
+test('amorçage : glossaire chargé depuis data/glossary.json', () => {
+  const g = content.getGlossaryPayload();
+  assert.ok(g.categories.length >= 4, 'des catégories de glossaire');
+  assert.ok(g.terms.length >= 50, 'de nombreux termes amorcés');
+  for (const t of g.terms) {
+    assert.ok(t.term && t.definition, `terme et définition pour ${t.slug}`);
+    assert.ok(Array.isArray(t.aliases), 'aliases est un tableau');
+  }
+  // tri alphabétique insensible aux accents
+  const terms = g.terms.map((t) => t.term);
+  assert.deepEqual(terms, [...terms].sort((a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base' })));
+});
+
+test('CRUD glossaire : créer, modifier, supprimer', () => {
+  const t = content.createTerm({ term: 'Octet test', category: 'usages', definition: 'Unité.', example: 'Comme un gramme.', aliases: ['bit', 'byte'] });
+  assert.ok(t.slug);
+  assert.deepEqual(t.aliases, ['bit', 'byte']);
+  const up = content.updateTerm(t.slug, { definition: 'Unité de mesure.' });
+  assert.equal(up.definition, 'Unité de mesure.');
+  assert.equal(up.term, 'Octet test', 'les champs non fournis sont conservés');
+  content.deleteTerm(t.slug);
+  assert.equal(content.getTerm(t.slug), null);
+});
+
+test('glossaire : terme sans définition refusé', () => {
+  assert.throws(() => content.createTerm({ term: 'X' }), /définition/i);
+});
+
+test('import (merge) : crée thèmes, activités, leçons, parcours et glossaire', () => {
   const counts = content.importContent(structuredClone(SAMPLE_PACK), { mode: 'merge' });
-  assert.deepEqual(counts, { themes: 1, activities: 1, lessons: 1, parcours: 1 });
+  assert.deepEqual(counts, { themes: 1, activities: 1, lessons: 1, parcours: 1, glossary: 1 });
 
   assert.ok(content.listThemes().some((t) => t.id === 'pack-theme'));
   const quiz = content.getActivity('pack-quiz');
@@ -143,6 +175,7 @@ test('import (merge) : crée thèmes, activités, leçons et parcours', () => {
   assert.ok(content.getLesson('pack-lecon'));
   const p = content.getParcours('pack-parcours');
   assert.equal(p.items.length, 2, 'les items du parcours sont résolus');
+  assert.ok(content.getTerm('pack-terme'), 'le terme de glossaire est importé');
 });
 
 test('import (merge) : met à jour un élément existant par slug', () => {
@@ -170,10 +203,11 @@ test('import : rejette un format invalide', () => {
 
 test('import (replace) : remplace tout le contenu sans toucher au reste', () => {
   const counts = content.importContent(structuredClone(SAMPLE_PACK), { mode: 'replace' });
-  assert.deepEqual(counts, { themes: 1, activities: 1, lessons: 1, parcours: 1 });
+  assert.deepEqual(counts, { themes: 1, activities: 1, lessons: 1, parcours: 1, glossary: 1 });
   // Tout l'ancien contenu a disparu, seul le pack subsiste
   assert.equal(content.listThemes().length, 1);
   assert.equal(content.listActivityMeta({ includeDrafts: true }).length, 1);
   assert.equal(content.getActivity('quiz-cybersecurite', { includeDrafts: true }), null, 'ancien contenu effacé');
   assert.ok(content.getActivity('pack-quiz'), 'le pack est bien présent');
+  assert.equal(content.getGlossaryPayload().terms.length, 1, 'glossaire remplacé');
 });

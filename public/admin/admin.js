@@ -8,6 +8,7 @@ import * as activities from './activities.js';
 import * as lessons from './lessons.js';
 import * as parcours from './parcours.js';
 import * as themes from './themes.js';
+import * as glossary from './glossary.js';
 import * as io from './io.js';
 
 const KEY_STORE = 'portail.adminKey';
@@ -16,6 +17,7 @@ const TABS = [
   { id: 'activities', label: '🎮 Activités', mod: activities },
   { id: 'lessons', label: '📚 Leçons & tutos', mod: lessons },
   { id: 'parcours', label: '🛤️ Parcours', mod: parcours },
+  { id: 'glossary', label: '📖 Glossaire', mod: glossary },
   { id: 'themes', label: '🎨 Thèmes', mod: themes },
   { id: 'io', label: '🔁 Import / Export', mod: io },
 ];
