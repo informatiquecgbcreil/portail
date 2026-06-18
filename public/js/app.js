@@ -4,6 +4,7 @@
 import { api } from './api.js';
 import { getStoredCode, setStoredCode, clearStoredCode } from './identity.js';
 import { el, clear, mount, toast, confetti, normalizeText } from './ui.js';
+import { UNITS, TIERS, EXAMPLES, toOctets, sizeTier, bestUnit, formatNumber, humanizeOctets } from './lib/filesize.js';
 import * as quiz from './engines/quiz.js';
 import * as escape from './engines/escape.js';
 import * as enigma from './engines/enigma.js';
@@ -112,6 +113,7 @@ function currentRoute() {
   const hash = location.hash.replace(/^#/, '') || '/';
   const parts = hash.split('/').filter(Boolean);
   if (parts[0] === 'glossaire') return { name: 'glossaire' };
+  if (parts[0] === 'convertisseur') return { name: 'convertisseur' };
   if (parts[0] === 'profil') return { name: 'profil' };
   if (parts[0] === 'activite' && parts[1]) return { name: 'activity', slug: decodeURIComponent(parts[1]) };
   if (parts[0] === 'lecon' && parts[1]) return { name: 'lesson', slug: decodeURIComponent(parts[1]) };
@@ -126,8 +128,9 @@ function setActiveNav(name) {
 async function render() {
   app.clearTimer();
   const route = currentRoute();
-  // Le glossaire est une ressource de référence : accessible même sans code.
+  // Ressources de référence : accessibles même sans code.
   if (route.name === 'glossaire') { await renderGlossary(); setActiveNav('glossaire'); return; }
+  if (route.name === 'convertisseur') { renderConverter(); setActiveNav('convertisseur'); return; }
   if (!app.code) { renderOnboarding(); setActiveNav(null); return; }
   if (route.name === 'profil') { renderProfile(); setActiveNav('profil'); return; }
   if (route.name === 'activity') { await renderActivity(route.slug); setActiveNav('home'); return; }
@@ -258,13 +261,23 @@ function renderHome() {
   mount(el('div', { class: 'stack' }, [
     el('h1', {}, 'Choisis ton aventure 🎮'),
     el('p', { class: 'lead' }, "Parcours, quiz, escape games, défis, simulateurs et leçons pour apprendre en t'amusant."),
-    el('a', { class: 'glossary-callout', href: '#/glossaire' }, [
-      el('span', { class: 'gc-icon', 'aria-hidden': 'true' }, '📖'),
-      el('span', { class: 'gc-text' }, [
-        el('strong', {}, 'Un mot vous échappe ?'),
-        ' Ouvrez le glossaire : tous les termes du numérique expliqués simplement.',
+    el('div', { class: 'tools-callouts' }, [
+      el('a', { class: 'glossary-callout', href: '#/glossaire' }, [
+        el('span', { class: 'gc-icon', 'aria-hidden': 'true' }, '📖'),
+        el('span', { class: 'gc-text' }, [
+          el('strong', {}, 'Un mot vous échappe ?'),
+          ' Le glossaire : tous les termes du numérique, simplement.',
+        ]),
+        el('span', { class: 'gc-go', 'aria-hidden': 'true' }, '→'),
       ]),
-      el('span', { class: 'gc-go', 'aria-hidden': 'true' }, '→'),
+      el('a', { class: 'glossary-callout', href: '#/convertisseur' }, [
+        el('span', { class: 'gc-icon', 'aria-hidden': 'true' }, '🧮'),
+        el('span', { class: 'gc-text' }, [
+          el('strong', {}, 'Un fichier trop lourd ?'),
+          ' Le convertisseur de poids : Ko, Mo, Go… en un coup d\'œil.',
+        ]),
+        el('span', { class: 'gc-go', 'aria-hidden': 'true' }, '→'),
+      ]),
     ]),
     filters, ...sections,
   ]));
@@ -652,6 +665,110 @@ function paintGlossary() {
     list,
   ]));
   build();
+}
+
+// =====================================================================
+//  Convertisseur de poids de fichiers
+// =====================================================================
+
+function round2(n) { return Math.round(n * 100) / 100; }
+
+function sizeScale(octets) {
+  const active = sizeTier(octets);
+  return el('div', { class: 'size-scale', role: 'img', 'aria-label': `Niveau : ${active.label}` },
+    TIERS.map((t) => el('div', {
+      class: 'scale-seg' + (t.id === active.id ? ' active' : ''), style: { '--tier': t.color },
+    }, [
+      el('span', { class: 'ss-label' }, t.label),
+      el('span', { class: 'ss-range' }, t.range),
+    ])));
+}
+
+function renderConverter() {
+  app.activeParcours = null;
+
+  const input = el('input', {
+    type: 'number', min: '0', step: 'any', value: '1', inputmode: 'decimal',
+    'aria-label': 'Valeur à convertir',
+  });
+  const unitSel = el('select', { 'aria-label': 'Unité de départ' },
+    UNITS.map((u) => el('option', { value: u.id, selected: u.id === 'Go' }, u.id === 'o' ? 'octets' : `${u.id} (${u.label})`)));
+  const out = el('div', { class: 'conv-result', 'aria-live': 'polite' });
+
+  function update() {
+    const octets = toOctets(input.value, unitSel.value);
+    const tier = sizeTier(octets);
+    clear(out);
+    out.append(
+      el('div', { class: 'conv-verdict', style: { '--tier': tier.color } }, [
+        el('span', { class: 'cv-dot', 'aria-hidden': 'true' }),
+        el('div', {}, [
+          el('strong', {}, `${tier.label}`),
+          el('span', {}, ` — ${humanizeOctets(octets)}`),
+          el('p', { class: 'muted', style: { margin: '0.2rem 0 0' } }, tier.hint),
+        ]),
+      ]),
+      sizeScale(octets),
+      el('h3', { class: 'section-title', style: { fontSize: '1rem' } }, 'Équivalences'),
+      el('div', { class: 'table-wrap' }, el('table', { class: 'data conv-table' },
+        el('tbody', {}, UNITS.map((u) => el('tr', {}, [
+          el('td', {}, u.id === 'o' ? 'octets' : `${u.label} (${u.id})`),
+          el('td', { class: 'num-cell' }, formatNumber(octets / u.factor)),
+        ]))))),
+    );
+  }
+  input.addEventListener('input', update);
+  unitSel.addEventListener('change', update);
+
+  function setFrom(octets) {
+    const u = bestUnit(octets);
+    input.value = String(round2(octets / u.factor));
+    unitSel.value = u.id;
+    update();
+    out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  const examples = el('div', { class: 'conv-examples' }, EXAMPLES.map((ex) => {
+    const tier = sizeTier(ex.octets);
+    return el('button', {
+      class: 'conv-example', type: 'button', style: { '--tier': tier.color },
+      onclick: () => setFrom(ex.octets),
+    }, [
+      el('span', { class: 'ce-icon', 'aria-hidden': 'true' }, ex.icon),
+      el('span', { class: 'ce-label' }, ex.label),
+      el('span', { class: 'ce-size' }, humanizeOctets(ex.octets)),
+    ]);
+  }));
+
+  mount(el('div', { class: 'stack converter' }, [
+    el('h1', {}, '🧮 Convertisseur de poids de fichiers'),
+    el('p', { class: 'lead' },
+      "Un fichier se mesure en octets. Mille octets font un kilo-octet (Ko), mille Ko un méga-octet (Mo), "
+      + "mille Mo un giga-octet (Go)… Tapez une valeur : la conversion et le « niveau » s'affichent en direct."),
+
+    el('div', { class: 'conv-card' }, [
+      el('div', { class: 'conv-input-row' }, [
+        el('div', { class: 'field', style: { margin: 0, flex: '1 1 140px' } }, [el('label', {}, 'Valeur'), input]),
+        el('div', { class: 'field', style: { margin: 0, flex: '1 1 160px' } }, [el('label', {}, 'Unité'), unitSel]),
+      ]),
+      out,
+    ]),
+
+    el('h2', { class: 'section-title' }, '📦 Repères concrets (cliquez pour tester)'),
+    examples,
+
+    el('div', { class: 'info-card' }, [
+      el('p', { style: { margin: 0 } },
+        "💡 Bon à savoir : la plupart des messageries refusent les pièces jointes de plus de ~25 Mo. "
+        + "Pour un fichier plus lourd, passez par un lien de partage (cloud)."),
+    ]),
+    el('p', { class: 'muted', style: { fontSize: '0.85rem' } },
+      "Note : ici 1 Ko = 1000 octets (convention courante). Les appareils comptent parfois par 1024 ; "
+      + "l'écart reste faible et ne change pas l'ordre de grandeur."),
+    el('p', {}, el('a', { href: '#/glossaire' }, '📖 Voir aussi le glossaire du numérique')),
+  ]));
+
+  update();
 }
 
 // =====================================================================

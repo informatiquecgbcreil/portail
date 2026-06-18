@@ -109,10 +109,24 @@ instantanée (insensible aux accents, qui cherche aussi dans les synonymes) et d
 tris : **A → Z** (avec index alphabétique) ou **par thème**. Elle est consultable
 **sans code apprenant**.
 
-Le glossaire est **amorcé automatiquement** depuis `data/glossary.json` (≈ 110
+Le glossaire est **amorcé automatiquement** depuis `data/glossary.json` (≈ 155
 termes répartis en 8 catégories) — y compris sur une base déjà existante, puisque
 chaque table s'amorce indépendamment. Il s'édite ensuite depuis l'onglet
 **📖 Glossaire** de l'admin et fait partie de l'**Import / Export**.
+
+> Pour enrichir une base **déjà amorcée** (où le glossaire ne se recharge plus),
+> importez `data/imports/glossaire-complement.json` (mode « Fusionner ») : il ajoute
+> les termes manquants sans toucher aux autres.
+
+## 🧮 Convertisseur de poids de fichiers
+
+Une autre **page dédiée** (`/#/convertisseur`, lien « Convertisseur ») aide à
+comprendre la taille des fichiers : on saisit une valeur (octets, Ko, Mo, Go, To)
+et **la conversion s'affiche en direct** dans toutes les unités. Un **référentiel
+de couleurs** (avec légende) indique d'un coup d'œil si un fichier est *Minuscule*,
+*Léger*, *Moyen*, *Lourd*, *Très lourd* ou *Énorme*, et des **repères concrets**
+cliquables (SMS, photo, MP3, film, jeu…) permettent de se faire une idée. Toute la
+logique est isolée et testée dans `public/js/lib/filesize.js`.
 
 ### Amorçage (contenu « usine »)
 
