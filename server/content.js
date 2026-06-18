@@ -499,6 +499,141 @@ export function deleteParcours(slug) {
   db.prepare('DELETE FROM parcours WHERE slug = ?').run(slug);
 }
 
+// =========================================================================
+//  IMPORT / EXPORT (sauvegarde et partage de packs de contenu)
+// =========================================================================
+
+// Exporte tout le contenu (y compris brouillons) au format « pack » : un objet
+// JSON ré-importable, sans aucune donnée d'apprenant.
+export function exportContent() {
+  const themes = db.prepare('SELECT * FROM themes ORDER BY sort_order, label').all()
+    .map((t) => ({ id: t.id, label: t.label, short: t.short, icon: t.icon, color: t.color, description: t.description }));
+
+  const activities = db.prepare('SELECT * FROM activities ORDER BY sort_order, title').all()
+    .map((r) => {
+      const a = rowToActivity(r);
+      delete a.createdAt; delete a.updatedAt; delete a.sortOrder;
+      return a;
+    });
+
+  const lessons = db.prepare('SELECT * FROM lessons ORDER BY sort_order, title').all()
+    .map((r) => {
+      const l = rowToLesson(r);
+      delete l.createdAt; delete l.updatedAt; delete l.sortOrder;
+      return l;
+    });
+
+  const parcours = db.prepare('SELECT * FROM parcours ORDER BY sort_order, title').all()
+    .map((p) => ({
+      slug: p.slug, theme: p.theme, title: p.title, description: p.description,
+      icon: p.icon, status: p.status,
+      items: db.prepare('SELECT kind, ref_slug FROM parcours_items WHERE parcours_slug = ? ORDER BY position, id')
+        .all(p.slug).map((it) => ({ kind: it.kind, ref: it.ref_slug })),
+    }));
+
+  return { version: 1, exportedAt: nowIso(), themes, activities, lessons, parcours };
+}
+
+function upsertActivityRaw(a) {
+  const content = splitActivity(a);
+  const status = a.status === 'draft' ? 'draft' : 'published';
+  const exists = db.prepare('SELECT 1 FROM activities WHERE slug = ?').get(a.slug);
+  if (exists) {
+    db.prepare(
+      `UPDATE activities SET type=?, theme=?, title=?, description=?, icon=?, level=?,
+         estimated_minutes=?, time_limit_seconds=?, status=?, content=?, updated_at=? WHERE slug=?`
+    ).run(a.type, a.theme ?? null, a.title, a.description ?? null, a.icon ?? null, a.level ?? null,
+      toIntOrNull(a.estimatedMinutes), toIntOrNull(a.timeLimitSeconds), status, JSON.stringify(content), nowIso(), a.slug);
+  } else {
+    const n = db.prepare('SELECT COUNT(*) AS n FROM activities').get().n;
+    rawInsertActivity({
+      slug: a.slug, type: a.type, theme: a.theme ?? null, title: a.title,
+      description: a.description ?? null, icon: a.icon ?? null, level: a.level ?? null,
+      estimatedMinutes: toIntOrNull(a.estimatedMinutes), timeLimitSeconds: toIntOrNull(a.timeLimitSeconds),
+      status, sortOrder: n, content,
+    });
+  }
+}
+
+function upsertLessonRaw(l) {
+  const status = l.status === 'draft' ? 'draft' : 'published';
+  const exists = db.prepare('SELECT 1 FROM lessons WHERE slug = ?').get(l.slug);
+  if (exists) {
+    db.prepare(
+      `UPDATE lessons SET theme=?, title=?, description=?, icon=?, category=?, estimated_minutes=?, status=?, body=?, updated_at=? WHERE slug=?`
+    ).run(l.theme ?? null, l.title, l.description ?? null, l.icon ?? null, l.category || 'lecon',
+      toIntOrNull(l.estimatedMinutes), status, l.body ?? '', nowIso(), l.slug);
+  } else {
+    const n = db.prepare('SELECT COUNT(*) AS n FROM lessons').get().n;
+    rawInsertLesson({
+      slug: l.slug, theme: l.theme ?? null, title: l.title, description: l.description ?? null,
+      icon: l.icon ?? null, category: l.category || 'lecon', estimatedMinutes: toIntOrNull(l.estimatedMinutes),
+      status, body: l.body ?? '', sortOrder: n,
+    });
+  }
+}
+
+function upsertParcoursRaw(p) {
+  const status = p.status === 'draft' ? 'draft' : 'published';
+  const exists = db.prepare('SELECT 1 FROM parcours WHERE slug = ?').get(p.slug);
+  if (exists) {
+    db.prepare('UPDATE parcours SET theme=?, title=?, description=?, icon=?, status=?, updated_at=? WHERE slug=?')
+      .run(p.theme ?? null, p.title, p.description ?? null, p.icon ?? null, status, nowIso(), p.slug);
+  } else {
+    const n = db.prepare('SELECT COUNT(*) AS n FROM parcours').get().n;
+    rawInsertParcours({
+      slug: p.slug, theme: p.theme ?? null, title: p.title, description: p.description ?? null,
+      icon: p.icon ?? null, status, sortOrder: n,
+    });
+  }
+  if (Array.isArray(p.items)) setParcoursItems(p.slug, p.items);
+}
+
+// Importe un pack de contenu. mode « merge » (défaut) : ajoute/met à jour par
+// slug, sans toucher au reste. mode « replace » : efface d'abord tout le
+// contenu (mais jamais les apprenants ni leurs résultats).
+export function importContent(bundle, { mode = 'merge' } = {}) {
+  if (!bundle || typeof bundle !== 'object' || Array.isArray(bundle)) {
+    throw httpError(400, 'Fichier d\'import invalide : un objet JSON est attendu.');
+  }
+  const themes = Array.isArray(bundle.themes) ? bundle.themes : [];
+  const activities = Array.isArray(bundle.activities) ? bundle.activities : [];
+  const lessons = Array.isArray(bundle.lessons) ? bundle.lessons : [];
+  const parcoursList = Array.isArray(bundle.parcours) ? bundle.parcours : [];
+  if (!themes.length && !activities.length && !lessons.length && !parcoursList.length) {
+    throw httpError(400, 'Aucun contenu à importer (clés attendues : themes, activities, lessons, parcours).');
+  }
+
+  const counts = { themes: 0, activities: 0, lessons: 0, parcours: 0 };
+  db.exec('BEGIN');
+  try {
+    if (mode === 'replace') {
+      db.exec('DELETE FROM parcours_items; DELETE FROM parcours; DELETE FROM lessons; DELETE FROM activities; DELETE FROM themes;');
+    }
+    for (const t of themes) {
+      if (!t || (!t.id && !t.label)) continue;
+      upsertTheme(t); counts.themes++;
+    }
+    for (const a of activities) {
+      if (!a || !a.slug || !ACTIVITY_TYPES.has(a.type) || !a.title) continue;
+      upsertActivityRaw(a); counts.activities++;
+    }
+    for (const l of lessons) {
+      if (!l || !l.slug || !l.title) continue;
+      upsertLessonRaw(l); counts.lessons++;
+    }
+    for (const p of parcoursList) {
+      if (!p || !p.slug || !p.title) continue;
+      upsertParcoursRaw(p); counts.parcours++;
+    }
+    db.exec('COMMIT');
+  } catch (e) {
+    db.exec('ROLLBACK');
+    throw e;
+  }
+  return counts;
+}
+
 // --- Divers ---------------------------------------------------------------
 
 export function getPublicCatalog() {

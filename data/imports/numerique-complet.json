@@ -1,0 +1,1037 @@
+{
+  "version": 1,
+  "name": "Pack « Tout le numérique »",
+  "description": "Un ensemble complet d'activités, leçons et parcours couvrant la cybersécurité, les données personnelles, l'éducation aux médias, l'intelligence artificielle et la citoyenneté numérique. À importer depuis l'espace formateur (onglet Import / Export).",
+  "themes": [
+    {
+      "id": "donnees-personnelles",
+      "label": "Données personnelles & vie privée",
+      "short": "Vie privée",
+      "icon": "🔒",
+      "color": "#6366f1",
+      "description": "Maîtriser ses traces, ses données et sa vie privée en ligne."
+    },
+    {
+      "id": "intelligence-artificielle",
+      "label": "Intelligence artificielle",
+      "short": "IA",
+      "icon": "🤖",
+      "color": "#ec4899",
+      "description": "Comprendre l'IA, ses usages et ses limites au quotidien."
+    }
+  ],
+  "activities": [
+    {
+      "slug": "quiz-mots-de-passe-2fa",
+      "type": "quiz",
+      "theme": "cyber-malveillance",
+      "title": "Mots de passe & double authentification",
+      "description": "Les bons réflexes pour des comptes vraiment protégés.",
+      "icon": "🔐",
+      "level": "Débutant",
+      "estimatedMinutes": 5,
+      "status": "published",
+      "passScore": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "text": "Quelle longueur minimale recommande-t-on aujourd'hui pour un mot de passe solide ?",
+          "choices": [
+            { "id": "a", "text": "6 caractères" },
+            { "id": "b", "text": "8 caractères" },
+            { "id": "c", "text": "Au moins 12 caractères" }
+          ],
+          "answer": "c",
+          "explanation": "La longueur est le facteur le plus important : visez au moins 12 caractères, idéalement une phrase de passe encore plus longue."
+        },
+        {
+          "id": "q2",
+          "text": "Qu'est-ce qu'une « phrase de passe » ?",
+          "choices": [
+            { "id": "a", "text": "Plusieurs mots assemblés, longue et facile à retenir (ex. Cheval-Bleu-Tomate-42)" },
+            { "id": "b", "text": "Le prénom de son animal de compagnie" },
+            { "id": "c", "text": "Une question secrète" }
+          ],
+          "answer": "a",
+          "explanation": "Une phrase de passe combine plusieurs mots sans rapport : elle est longue (donc solide) tout en restant facile à mémoriser."
+        },
+        {
+          "id": "q3",
+          "text": "À quoi sert la double authentification (2FA) ?",
+          "choices": [
+            { "id": "a", "text": "À remplacer définitivement le mot de passe" },
+            { "id": "b", "text": "À ajouter une 2e preuve d'identité (code, application) en plus du mot de passe" },
+            { "id": "c", "text": "À se connecter plus vite" }
+          ],
+          "answer": "b",
+          "explanation": "La 2FA ajoute une seconde étape (code temporaire, application, clé). Même si votre mot de passe fuite, le compte reste protégé."
+        },
+        {
+          "id": "q4",
+          "text": "Pourquoi utiliser un gestionnaire de mots de passe ?",
+          "choices": [
+            { "id": "a", "text": "Pour mettre le même mot de passe partout" },
+            { "id": "b", "text": "Pour générer et retenir à votre place un mot de passe unique et complexe par site" },
+            { "id": "c", "text": "Pour partager ses mots de passe avec tout le monde" }
+          ],
+          "answer": "b",
+          "explanation": "Un gestionnaire crée et mémorise des mots de passe uniques et robustes. Vous ne retenez qu'un seul mot de passe principal."
+        },
+        {
+          "id": "q5",
+          "text": "Vous utilisez le même mot de passe sur plusieurs sites. Quel est le risque ?",
+          "choices": [
+            { "id": "a", "text": "Aucun, c'est même plus pratique" },
+            { "id": "b", "text": "Si un seul site est piraté, tous vos comptes deviennent vulnérables" },
+            { "id": "c", "text": "Cela ralentit votre connexion" }
+          ],
+          "answer": "b",
+          "explanation": "Les pirates réutilisent les mots de passe volés sur d'autres sites (« credential stuffing »). Un mot de passe unique par compte limite la casse."
+        },
+        {
+          "id": "q6",
+          "text": "Quel est le pire endroit pour « sécuriser » un mot de passe ?",
+          "choices": [
+            { "id": "a", "text": "Dans un gestionnaire de mots de passe chiffré" },
+            { "id": "b", "text": "Dans sa mémoire" },
+            { "id": "c", "text": "Sur un post-it collé à l'écran" }
+          ],
+          "answer": "c",
+          "explanation": "Un mot de passe visible de tous (post-it, fichier « mots de passe.txt » non protégé) n'en est plus un. Préférez un gestionnaire chiffré."
+        }
+      ]
+    },
+    {
+      "slug": "quiz-donnees-personnelles",
+      "type": "quiz",
+      "theme": "donnees-personnelles",
+      "title": "Mes données personnelles & le RGPD",
+      "description": "Comprendre ce que sont vos données et les droits qui les protègent.",
+      "icon": "🔒",
+      "level": "Débutant",
+      "estimatedMinutes": 5,
+      "status": "published",
+      "passScore": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "text": "Qu'est-ce qu'une donnée personnelle ?",
+          "choices": [
+            { "id": "a", "text": "Uniquement le nom et le prénom" },
+            { "id": "b", "text": "Toute information se rapportant à une personne identifiable (email, photo, localisation, voix…)" },
+            { "id": "c", "text": "Seulement les données bancaires" }
+          ],
+          "answer": "b",
+          "explanation": "Une donnée personnelle, c'est toute information permettant d'identifier quelqu'un, directement ou indirectement : nom, email, photo, adresse IP, localisation, etc."
+        },
+        {
+          "id": "q2",
+          "text": "Que signifie « RGPD » ?",
+          "choices": [
+            { "id": "a", "text": "Règlement Général sur la Protection des Données" },
+            { "id": "b", "text": "Réseau Géant Privé de Données" },
+            { "id": "c", "text": "Registre Garanti des Profils Détaillés" }
+          ],
+          "answer": "a",
+          "explanation": "Le RGPD est le règlement européen qui encadre l'usage de vos données personnelles et vous donne des droits sur celles-ci depuis 2018."
+        },
+        {
+          "id": "q3",
+          "text": "À quoi servent les cookies sur un site web ?",
+          "choices": [
+            { "id": "a", "text": "À rien du tout" },
+            { "id": "b", "text": "À mémoriser des infos utiles (panier, langue) mais aussi parfois à suivre votre navigation à des fins publicitaires" },
+            { "id": "c", "text": "À installer un virus automatiquement" }
+          ],
+          "answer": "b",
+          "explanation": "Certains cookies sont utiles (rester connecté, garder un panier), d'autres servent à vous pister pour la publicité. Vous pouvez les refuser."
+        },
+        {
+          "id": "q4",
+          "text": "Parmi ces droits, lequel le RGPD vous donne-t-il réellement ?",
+          "choices": [
+            { "id": "a", "text": "Le droit à l'effacement (« droit à l'oubli ») de vos données" },
+            { "id": "b", "text": "Le droit de pirater une entreprise" },
+            { "id": "c", "text": "Le droit d'inventer de fausses données" }
+          ],
+          "answer": "a",
+          "explanation": "Le RGPD vous donne plusieurs droits : accès, rectification, effacement, opposition, portabilité… Vous pouvez demander la suppression de vos données."
+        },
+        {
+          "id": "q5",
+          "text": "Une appli gratuite réclame l'accès à vos contacts, votre position et votre micro alors qu'elle n'en a pas besoin. Que faire ?",
+          "choices": [
+            { "id": "a", "text": "Tout accepter, c'est obligatoire" },
+            { "id": "b", "text": "Refuser les autorisations qui ne sont pas nécessaires à son fonctionnement" },
+            { "id": "c", "text": "Désinstaller son antivirus" }
+          ],
+          "answer": "b",
+          "explanation": "On accorde le minimum d'autorisations. Une appli qui en demande trop par rapport à son usage doit éveiller la méfiance."
+        },
+        {
+          "id": "q6",
+          "text": "En France, qui contacter pour une question ou une plainte sur vos données personnelles ?",
+          "choices": [
+            { "id": "a", "text": "La CNIL (Commission nationale de l'informatique et des libertés)" },
+            { "id": "b", "text": "Le service météo" },
+            { "id": "c", "text": "Personne, ce n'est pas encadré" }
+          ],
+          "answer": "a",
+          "explanation": "La CNIL est l'autorité française qui protège vos données. Vous pouvez la saisir gratuitement en cas de problème (cnil.fr)."
+        }
+      ]
+    },
+    {
+      "slug": "quiz-reseaux-sociaux",
+      "type": "quiz",
+      "theme": "emi",
+      "title": "Bien vivre les réseaux sociaux",
+      "description": "E-réputation, respect des autres et maîtrise de son fil d'actualité.",
+      "icon": "📱",
+      "level": "Tout public",
+      "estimatedMinutes": 5,
+      "status": "published",
+      "passScore": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "text": "Qu'est-ce que l'« e-réputation » ?",
+          "choices": [
+            { "id": "a", "text": "L'image que renvoient les informations vous concernant en ligne" },
+            { "id": "b", "text": "Le nom d'un réseau social" },
+            { "id": "c", "text": "Un type de virus" }
+          ],
+          "answer": "a",
+          "explanation": "Votre e-réputation, c'est l'image que donnent de vous vos publications et celles des autres. Elle peut vous suivre longtemps (études, emploi…)."
+        },
+        {
+          "id": "q2",
+          "text": "Vous êtes témoin de cyberharcèlement dans un groupe. Quelle est la bonne attitude ?",
+          "choices": [
+            { "id": "a", "text": "Participer pour faire comme les autres" },
+            { "id": "b", "text": "Ne rien faire, ça ne vous regarde pas" },
+            { "id": "c", "text": "Ne pas relayer, soutenir la victime, signaler et en parler à un adulte ou un modérateur" }
+          ],
+          "answer": "c",
+          "explanation": "Face au harcèlement : on ne relaie pas, on soutient la victime, on signale les contenus et on en parle. En France : le 3018 (harcèlement en ligne)."
+        },
+        {
+          "id": "q3",
+          "text": "Avant de publier une photo d'un ami, il faut…",
+          "choices": [
+            { "id": "a", "text": "Lui demander son accord" },
+            { "id": "b", "text": "Rien, c'est votre compte" },
+            { "id": "c", "text": "Ajouter sa localisation précise" }
+          ],
+          "answer": "a",
+          "explanation": "Chacun a un droit à l'image : on demande l'accord avant de publier une photo d'autrui, surtout s'il est reconnaissable."
+        },
+        {
+          "id": "q4",
+          "text": "Pourquoi votre fil d'actualité vous montre-t-il surtout du contenu qui vous fait réagir ?",
+          "choices": [
+            { "id": "a", "text": "Par pur hasard" },
+            { "id": "b", "text": "Des algorithmes mettent en avant ce qui vous garde connecté le plus longtemps" },
+            { "id": "c", "text": "C'est interdit, ça n'existe pas" }
+          ],
+          "answer": "b",
+          "explanation": "Les plateformes optimisent votre temps passé : elles privilégient les contenus qui captent l'attention, parfois clivants. D'où l'importance du recul."
+        },
+        {
+          "id": "q5",
+          "text": "Un influenceur vous présente un produit. Comment savoir si c'est de la publicité ?",
+          "choices": [
+            { "id": "a", "text": "Les mentions « publicité », « collaboration commerciale » ou « sponsorisé » sont obligatoires" },
+            { "id": "b", "text": "C'est impossible à savoir" },
+            { "id": "c", "text": "Un influenceur n'est jamais payé" }
+          ],
+          "answer": "a",
+          "explanation": "La loi impose d'indiquer clairement un partenariat rémunéré. L'absence de mention peut être trompeuse : gardez votre esprit critique."
+        },
+        {
+          "id": "q6",
+          "text": "Quel réglage permet de limiter qui voit vos publications ?",
+          "choices": [
+            { "id": "a", "text": "Les paramètres de confidentialité (compte privé, choix de l'audience)" },
+            { "id": "b", "text": "Le mode avion" },
+            { "id": "c", "text": "La luminosité de l'écran" }
+          ],
+          "answer": "a",
+          "explanation": "Passez votre compte en privé et choisissez l'audience de chaque publication pour garder la maîtrise de ce que vous partagez."
+        }
+      ]
+    },
+    {
+      "slug": "quiz-desinformation",
+      "type": "quiz",
+      "theme": "emi",
+      "title": "Déjouer la désinformation",
+      "description": "Reconnaître les infox et vérifier une information avant de la partager.",
+      "icon": "🔎",
+      "level": "Débutant",
+      "estimatedMinutes": 5,
+      "status": "published",
+      "passScore": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "text": "Qu'est-ce qu'une « infox » (fake news) ?",
+          "choices": [
+            { "id": "a", "text": "Une information soigneusement vérifiée" },
+            { "id": "b", "text": "Une fausse information diffusée comme si elle était vraie" },
+            { "id": "c", "text": "Le nom d'un journal" }
+          ],
+          "answer": "b",
+          "explanation": "Une infox est une information fausse ou trompeuse présentée comme vraie, souvent pour manipuler, faire du clic ou créer de la défiance."
+        },
+        {
+          "id": "q2",
+          "text": "Premier réflexe face à une information choc reçue sur une messagerie ?",
+          "choices": [
+            { "id": "a", "text": "La partager vite avant les autres" },
+            { "id": "b", "text": "Vérifier la source et la recouper avec des médias fiables" },
+            { "id": "c", "text": "La croire sans réfléchir" }
+          ],
+          "answer": "b",
+          "explanation": "On ne partage pas dans l'urgence. On cherche la source d'origine et on vérifie auprès de plusieurs médias reconnus."
+        },
+        {
+          "id": "q3",
+          "text": "Que signifie « recouper » une information ?",
+          "choices": [
+            { "id": "a", "text": "La couper en deux" },
+            { "id": "b", "text": "Vérifier qu'elle est confirmée par plusieurs sources indépendantes et fiables" },
+            { "id": "c", "text": "La supprimer définitivement" }
+          ],
+          "answer": "b",
+          "explanation": "Recouper, c'est confronter l'information à d'autres sources sérieuses et indépendantes. Une seule source douteuse ne suffit jamais."
+        },
+        {
+          "id": "q4",
+          "text": "Une vraie photo peut-elle être utilisée pour tromper ?",
+          "choices": [
+            { "id": "a", "text": "Oui, c'est très courant : vraie image, mais sortie de son contexte ou mal datée" },
+            { "id": "b", "text": "Non, une image ne ment jamais" },
+            { "id": "c", "text": "Seulement les dessins peuvent tromper" }
+          ],
+          "answer": "a",
+          "explanation": "Le détournement de contexte est l'une des manipulations les plus fréquentes : une photo authentique présentée avec une légende mensongère."
+        },
+        {
+          "id": "q5",
+          "text": "Qu'est-ce qu'un « deepfake » ?",
+          "choices": [
+            { "id": "a", "text": "Une vidéo ou un audio truqué par intelligence artificielle pour faire dire ou faire quelque chose à quelqu'un" },
+            { "id": "b", "text": "Un documentaire animalier" },
+            { "id": "c", "text": "Un jeu vidéo" }
+          ],
+          "answer": "a",
+          "explanation": "Un deepfake imite le visage ou la voix d'une personne grâce à l'IA. Très réaliste, il peut servir à désinformer ou arnaquer."
+        },
+        {
+          "id": "q6",
+          "text": "Quel outil aide à vérifier d'où provient une photo ?",
+          "choices": [
+            { "id": "a", "text": "La recherche d'image inversée" },
+            { "id": "b", "text": "La calculatrice" },
+            { "id": "c", "text": "Le mode sombre" }
+          ],
+          "answer": "a",
+          "explanation": "La recherche d'image inversée (via un moteur de recherche) permet de retrouver les premières apparitions d'une image et son vrai contexte."
+        }
+      ]
+    },
+    {
+      "slug": "quiz-intelligence-artificielle",
+      "type": "quiz",
+      "theme": "intelligence-artificielle",
+      "title": "L'IA, comment ça marche vraiment ?",
+      "description": "Comprendre les IA génératives, leurs forces et leurs limites.",
+      "icon": "🤖",
+      "level": "Débutant",
+      "estimatedMinutes": 5,
+      "status": "published",
+      "passScore": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "text": "Qu'est-ce qu'une IA générative (type agent conversationnel) ?",
+          "choices": [
+            { "id": "a", "text": "Un humain qui répond en coulisses" },
+            { "id": "b", "text": "Un programme entraîné pour produire du texte ou des images plausibles" },
+            { "id": "c", "text": "Une encyclopédie toujours exacte" }
+          ],
+          "answer": "b",
+          "explanation": "Une IA générative prédit la suite la plus probable (mots, pixels) à partir de ce qu'elle a appris. Elle produit du plausible, pas forcément du vrai."
+        },
+        {
+          "id": "q2",
+          "text": "Ces IA peuvent-elles se tromper ou inventer des informations ?",
+          "choices": [
+            { "id": "a", "text": "Non, jamais" },
+            { "id": "b", "text": "Oui, elles peuvent « halluciner » et affirmer des choses fausses avec assurance" },
+            { "id": "c", "text": "Seulement le week-end" }
+          ],
+          "answer": "b",
+          "explanation": "Les IA peuvent inventer des faits, des sources ou des citations (« hallucinations »). Il faut toujours vérifier leurs réponses."
+        },
+        {
+          "id": "q3",
+          "text": "Sur quoi ces IA sont-elles entraînées ?",
+          "choices": [
+            { "id": "a", "text": "De grandes quantités de textes et de données existants" },
+            { "id": "b", "text": "Sur rien, elles devinent" },
+            { "id": "c", "text": "Uniquement sur votre vie privée" }
+          ],
+          "answer": "a",
+          "explanation": "Elles apprennent des régularités à partir d'immenses corpus de données. Leur « connaissance » dépend donc de ce qu'on leur a montré."
+        },
+        {
+          "id": "q4",
+          "text": "Bonne pratique quand vous utilisez une IA pour un devoir ou une information ?",
+          "choices": [
+            { "id": "a", "text": "Recopier sa réponse sans la lire" },
+            { "id": "b", "text": "Vérifier, comprendre, recouper et citer ses sources" },
+            { "id": "c", "text": "Lui faire une confiance aveugle" }
+          ],
+          "answer": "b",
+          "explanation": "L'IA est un assistant, pas une autorité. On garde son esprit critique, on vérifie et on cite ce que l'on reprend."
+        },
+        {
+          "id": "q5",
+          "text": "Faut-il confier des informations sensibles (mot de passe, données médicales) à un chatbot en ligne ?",
+          "choices": [
+            { "id": "a", "text": "Oui, sans souci" },
+            { "id": "b", "text": "Non, on évite : ces données peuvent être conservées ou réutilisées" },
+            { "id": "c", "text": "Seulement son mot de passe" }
+          ],
+          "answer": "b",
+          "explanation": "Ne partagez pas d'informations confidentielles avec un service en ligne : vous ne maîtrisez pas ce qu'elles deviennent."
+        },
+        {
+          "id": "q6",
+          "text": "Une IA peut reproduire des « biais ». Qu'est-ce que cela signifie ?",
+          "choices": [
+            { "id": "a", "text": "Qu'elle est toujours parfaitement neutre" },
+            { "id": "b", "text": "Qu'elle peut reproduire des préjugés présents dans ses données d'entraînement" },
+            { "id": "c", "text": "Qu'elle plante souvent" }
+          ],
+          "answer": "b",
+          "explanation": "Si les données d'entraînement contiennent des stéréotypes, l'IA peut les reproduire ou les amplifier. D'où l'importance de la vigilance humaine."
+        }
+      ]
+    },
+    {
+      "slug": "quiz-arnaques-en-ligne",
+      "type": "quiz",
+      "theme": "cyber-malveillance",
+      "title": "Repérer les arnaques en ligne",
+      "description": "Hameçonnage, faux conseillers, fausses bonnes affaires : ne tombez plus dans le piège.",
+      "icon": "🎣",
+      "level": "Débutant",
+      "estimatedMinutes": 5,
+      "status": "published",
+      "passScore": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "text": "Un SMS annonce que votre colis est bloqué et réclame 2 € via un lien. C'est…",
+          "choices": [
+            { "id": "a", "text": "Tout à fait normal" },
+            { "id": "b", "text": "Une arnaque par hameçonnage (« smishing ») pour voler votre carte" },
+            { "id": "c", "text": "Un message de votre facteur" }
+          ],
+          "answer": "b",
+          "explanation": "Le faux colis est une arnaque classique. Ne cliquez pas : passez par le site officiel du transporteur avec votre numéro de suivi."
+        },
+        {
+          "id": "q2",
+          "text": "On vous propose un placement « sans risque » qui rapporte 30 % par mois. Que penser ?",
+          "choices": [
+            { "id": "a", "text": "Il faut foncer avant que ça s'arrête" },
+            { "id": "b", "text": "Méfiance : un rendement trop beau pour être vrai cache presque toujours une arnaque" },
+            { "id": "c", "text": "Emprunter pour investir un maximum" }
+          ],
+          "answer": "b",
+          "explanation": "Aucun placement sérieux ne garantit de tels gains. Promesse mirobolante + urgence = signal d'arnaque (placement, crypto, etc.)."
+        },
+        {
+          "id": "q3",
+          "text": "Un faux « conseiller bancaire » vous appelle et demande le code reçu par SMS. Vous…",
+          "choices": [
+            { "id": "a", "text": "Lui donnez le code" },
+            { "id": "b", "text": "Ne communiquez jamais ce code, raccrochez et rappelez votre banque par son numéro officiel" },
+            { "id": "c", "text": "Donnez aussi votre numéro de carte" }
+          ],
+          "answer": "b",
+          "explanation": "Une vraie banque ne demande jamais votre code de validation. Ce code sert souvent à valider un virement frauduleux : ne le donnez à personne."
+        },
+        {
+          "id": "q4",
+          "text": "Sur une boutique inconnue aux prix incroyablement bas, quel signe doit alerter ?",
+          "choices": [
+            { "id": "a", "text": "Des avis incohérents, pas de mentions légales, un mode de paiement douteux" },
+            { "id": "b", "text": "La présence d'un cadenas https" },
+            { "id": "c", "text": "La présence d'un logo coloré" }
+          ],
+          "answer": "a",
+          "explanation": "Attention : le cadenas https ne garantit PAS l'honnêteté d'un site. Vérifiez les mentions légales, les avis et le moyen de paiement."
+        },
+        {
+          "id": "q5",
+          "text": "« Vous avez gagné un téléphone ! Cliquez vite ! » C'est généralement…",
+          "choices": [
+            { "id": "a", "text": "Un vrai cadeau" },
+            { "id": "b", "text": "Un appât pour collecter vos données ou vous abonner à votre insu" },
+            { "id": "c", "text": "Un geste de l'État" }
+          ],
+          "answer": "b",
+          "explanation": "On ne gagne pas un lot auquel on n'a pas joué. Ces messages servent à récupérer vos informations ou votre argent."
+        },
+        {
+          "id": "q6",
+          "text": "Où signaler un message ou un site frauduleux en France ?",
+          "choices": [
+            { "id": "a", "text": "Sur cybermalveillance.gouv.fr, et les SMS frauduleux au 33700" },
+            { "id": "b", "text": "Nulle part, c'est inutile" },
+            { "id": "c", "text": "En répondant directement à l'arnaqueur" }
+          ],
+          "answer": "a",
+          "explanation": "Signalez : cybermalveillance.gouv.fr pour être accompagné, 33700 pour les SMS/appels frauduleux, et internet-signalement.gouv.fr (Pharos) pour les contenus illicites."
+        }
+      ]
+    },
+    {
+      "slug": "quiz-vie-privee-smartphone",
+      "type": "quiz",
+      "theme": "donnees-personnelles",
+      "title": "Mon smartphone, ma vie privée",
+      "description": "Autorisations, géolocalisation, Wi-Fi public : garder la main sur son téléphone.",
+      "icon": "📲",
+      "level": "Débutant",
+      "estimatedMinutes": 5,
+      "status": "published",
+      "passScore": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "text": "Une appli lampe-torche demande l'accès à vos contacts et votre position. Votre réaction ?",
+          "choices": [
+            { "id": "a", "text": "Tout accepter" },
+            { "id": "b", "text": "Refuser : c'est disproportionné pour une lampe-torche" },
+            { "id": "c", "text": "Lui donner aussi le micro" }
+          ],
+          "answer": "b",
+          "explanation": "Une appli ne devrait demander que ce dont elle a besoin. Des autorisations sans rapport avec sa fonction sont un signal d'alerte."
+        },
+        {
+          "id": "q2",
+          "text": "Laisser la géolocalisation active en continu sur toutes les applis…",
+          "choices": [
+            { "id": "a", "text": "N'a aucune conséquence" },
+            { "id": "b", "text": "Use la batterie et expose en permanence vos déplacements" },
+            { "id": "c", "text": "Améliore la qualité du réseau" }
+          ],
+          "answer": "b",
+          "explanation": "Activez la localisation seulement quand c'est utile (« lors de l'utilisation »). Cela protège votre vie privée et économise la batterie."
+        },
+        {
+          "id": "q3",
+          "text": "Pourquoi faut-il installer les mises à jour de son téléphone ?",
+          "choices": [
+            { "id": "a", "text": "Pour rien, c'est juste esthétique" },
+            { "id": "b", "text": "Parce qu'elles corrigent des failles de sécurité" },
+            { "id": "c", "text": "Pour ralentir l'appareil volontairement" }
+          ],
+          "answer": "b",
+          "explanation": "Les mises à jour bouchent les failles exploitées par les pirates. Les repousser, c'est laisser une porte ouverte."
+        },
+        {
+          "id": "q4",
+          "text": "Se connecter à un Wi-Fi public gratuit pour consulter ses comptes bancaires, c'est…",
+          "choices": [
+            { "id": "a", "text": "Totalement sans risque" },
+            { "id": "b", "text": "Risqué : évitez les opérations sensibles, préférez vos données mobiles ou un VPN" },
+            { "id": "c", "text": "Recommandé pour aller plus vite" }
+          ],
+          "answer": "b",
+          "explanation": "Un Wi-Fi public peut être surveillé ou piégé. Pour les opérations sensibles, utilisez votre connexion mobile ou un VPN de confiance."
+        },
+        {
+          "id": "q5",
+          "text": "À quoi sert le verrouillage par code ou empreinte ?",
+          "choices": [
+            { "id": "a", "text": "À rien" },
+            { "id": "b", "text": "À protéger l'accès à vos données si le téléphone est perdu ou volé" },
+            { "id": "c", "text": "À démarrer plus vite" }
+          ],
+          "answer": "b",
+          "explanation": "Le verrouillage est votre première barrière en cas de perte ou de vol. Activez aussi le chiffrement et la localisation à distance."
+        },
+        {
+          "id": "q6",
+          "text": "Avant de revendre ou donner votre ancien téléphone, il faut…",
+          "choices": [
+            { "id": "a", "text": "Le réinitialiser pour effacer toutes vos données" },
+            { "id": "b", "text": "Ne rien faire de particulier" },
+            { "id": "c", "text": "Y laisser votre carte SIM et vos comptes connectés" }
+          ],
+          "answer": "a",
+          "explanation": "Déconnectez vos comptes, retirez la carte SIM/SD et faites une réinitialisation d'usine pour ne laisser aucune donnée personnelle."
+        }
+      ]
+    },
+    {
+      "slug": "quiz-citoyennete-numerique",
+      "type": "quiz",
+      "theme": "transition-numerique",
+      "title": "Citoyen·ne du numérique",
+      "description": "Droits, devoirs, démarches en ligne et entraide face à la fracture numérique.",
+      "icon": "🌐",
+      "level": "Tout public",
+      "estimatedMinutes": 5,
+      "status": "published",
+      "passScore": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "text": "Pour une démarche administrative en ligne sécurisée (impôts, santé…), on utilise souvent…",
+          "choices": [
+            { "id": "a", "text": "FranceConnect" },
+            { "id": "b", "text": "Un réseau social" },
+            { "id": "c", "text": "Un moteur de recherche" }
+          ],
+          "answer": "a",
+          "explanation": "FranceConnect permet de se connecter à de nombreux services publics avec un compte déjà existant (impôts, Assurance maladie…), de façon sécurisée."
+        },
+        {
+          "id": "q2",
+          "text": "Ce qui est publié en ligne…",
+          "choices": [
+            { "id": "a", "text": "Disparaît tout seul rapidement" },
+            { "id": "b", "text": "Peut laisser des traces durables (captures d'écran, archives, partages)" },
+            { "id": "c", "text": "N'engage jamais personne" }
+          ],
+          "answer": "b",
+          "explanation": "Même supprimé, un contenu peut avoir été copié ou archivé. On réfléchit avant de publier : c'est le principe de l'empreinte numérique."
+        },
+        {
+          "id": "q3",
+          "text": "La « fracture numérique » désigne…",
+          "choices": [
+            { "id": "a", "text": "Un écran cassé" },
+            { "id": "b", "text": "Les inégalités d'accès et de maîtrise des outils numériques" },
+            { "id": "c", "text": "Une panne générale d'Internet" }
+          ],
+          "answer": "b",
+          "explanation": "La fracture numérique, c'est l'écart entre ceux qui accèdent et maîtrisent le numérique et ceux qui en sont éloignés. L'inclusion numérique vise à la réduire."
+        },
+        {
+          "id": "q4",
+          "text": "Insulter ou menacer quelqu'un en ligne…",
+          "choices": [
+            { "id": "a", "text": "N'est pas punissable car c'est virtuel" },
+            { "id": "b", "text": "Est puni par la loi, comme dans la vie réelle" },
+            { "id": "c", "text": "Est anonyme et sans aucune conséquence" }
+          ],
+          "answer": "b",
+          "explanation": "Le droit s'applique en ligne : injures, menaces, harcèlement et diffamation sont des délits. L'anonymat n'est pas total et peut être levé par la justice."
+        },
+        {
+          "id": "q5",
+          "text": "Pour aider un proche éloigné du numérique, mieux vaut…",
+          "choices": [
+            { "id": "a", "text": "Tout faire à sa place sans expliquer" },
+            { "id": "b", "text": "L'accompagner pas à pas vers l'autonomie" },
+            { "id": "c", "text": "Lui dire que c'est trop compliqué pour lui" }
+          ],
+          "answer": "b",
+          "explanation": "Accompagner, c'est faire avec et expliquer, pas faire à la place. L'objectif est l'autonomie et la confiance."
+        },
+        {
+          "id": "q6",
+          "text": "Où se faire aider gratuitement avec le numérique ?",
+          "choices": [
+            { "id": "a", "text": "Espace France Services, médiathèque, ou auprès d'un Conseiller numérique" },
+            { "id": "b", "text": "Nulle part, il faut se débrouiller" },
+            { "id": "c", "text": "Uniquement contre paiement" }
+          ],
+          "answer": "a",
+          "explanation": "De nombreux lieux accompagnent gratuitement : France Services, médiathèques, Conseillers numériques France Services. N'hésitez pas à demander."
+        }
+      ]
+    },
+    {
+      "slug": "enigmes-cybersecurite",
+      "type": "enigma",
+      "theme": "cyber-malveillance",
+      "title": "Cyber-défis express",
+      "description": "Six défis chronométrés pour aiguiser vos réflexes de sécurité.",
+      "icon": "🛡️",
+      "level": "Débutant",
+      "estimatedMinutes": 5,
+      "timeLimitSeconds": 240,
+      "status": "published",
+      "challenges": [
+        {
+          "id": "c1",
+          "format": "choice",
+          "question": "Un email vous demande vos identifiants via un lien. Que faites-vous ?",
+          "choices": [
+            { "id": "a", "text": "Je clique et je saisis mes identifiants" },
+            { "id": "b", "text": "Je vais moi-même sur le site officiel (favori ou recherche) pour vérifier" },
+            { "id": "c", "text": "Je réponds à l'email avec mon mot de passe" }
+          ],
+          "answer": "b",
+          "explanation": "Ne cliquez jamais sur un lien d'email pour vous identifier. Accédez au site par vos propres moyens : c'est le réflexe anti-hameçonnage."
+        },
+        {
+          "id": "c2",
+          "format": "truefalse",
+          "statement": "Le cadenas https d'un site garantit que ce site est honnête.",
+          "answer": false,
+          "explanation": "Faux. Le cadenas signifie que la connexion est chiffrée, pas que le site est fiable. Un site d'arnaque peut aussi afficher un cadenas."
+        },
+        {
+          "id": "c3",
+          "format": "text",
+          "question": "Comment appelle-t-on un logiciel malveillant qui chiffre vos fichiers et réclame une rançon ? Un « ______ ».",
+          "accept": ["rançongiciel", "rancongiciel", "ransomware", "rançon-giciel"],
+          "answer": "rançongiciel",
+          "explanation": "Un rançongiciel (ransomware) bloque vos fichiers contre une rançon. La meilleure parade : des sauvegardes régulières et déconnectées."
+        },
+        {
+          "id": "c4",
+          "format": "choice",
+          "question": "Quelle est la meilleure protection contre la perte de données (panne, rançongiciel) ?",
+          "choices": [
+            { "id": "a", "text": "Faire des sauvegardes régulières" },
+            { "id": "b", "text": "Éteindre l'ordinateur la nuit" },
+            { "id": "c", "text": "Changer d'écran" }
+          ],
+          "answer": "a",
+          "explanation": "La sauvegarde est votre filet de sécurité. Idéalement plusieurs copies, dont une hors ligne, pour tout récupérer en cas de coup dur."
+        },
+        {
+          "id": "c5",
+          "format": "truefalse",
+          "statement": "Mettre à jour ses logiciels sert surtout à changer les couleurs de l'interface.",
+          "answer": false,
+          "explanation": "Faux. Les mises à jour corrigent surtout des failles de sécurité. Les installer rapidement est essentiel pour rester protégé."
+        },
+        {
+          "id": "c6",
+          "format": "choice",
+          "question": "Vous recevez une pièce jointe inattendue nommée « facture.exe ». Que faites-vous ?",
+          "choices": [
+            { "id": "a", "text": "Je l'ouvre tout de suite" },
+            { "id": "b", "text": "Je ne l'ouvre pas : un fichier .exe inattendu est suspect" },
+            { "id": "c", "text": "Je la transfère à tous mes contacts" }
+          ],
+          "answer": "b",
+          "explanation": "Une pièce jointe exécutable (.exe) non attendue peut installer un virus. Dans le doute, on n'ouvre pas et on vérifie l'expéditeur."
+        }
+      ]
+    },
+    {
+      "slug": "enigmes-intelligence-artificielle",
+      "type": "enigma",
+      "theme": "intelligence-artificielle",
+      "title": "IA : vrai ou faux ?",
+      "description": "Des défis courts pour démêler les idées reçues sur l'intelligence artificielle.",
+      "icon": "🤖",
+      "level": "Débutant",
+      "estimatedMinutes": 5,
+      "status": "published",
+      "challenges": [
+        {
+          "id": "c1",
+          "format": "truefalse",
+          "statement": "Une IA générative comprend vraiment le sens de ce qu'elle écrit, comme un humain.",
+          "answer": false,
+          "explanation": "Faux. Elle prédit des mots probables à partir de statistiques. Elle n'a ni conscience ni compréhension réelle du sens."
+        },
+        {
+          "id": "c2",
+          "format": "choice",
+          "question": "Quand on dit qu'une IA « hallucine », cela signifie qu'elle…",
+          "choices": [
+            { "id": "a", "text": "Rêve la nuit" },
+            { "id": "b", "text": "Produit une information fausse présentée avec assurance" },
+            { "id": "c", "text": "Tombe en panne" }
+          ],
+          "answer": "b",
+          "explanation": "Une « hallucination » est une réponse inventée mais crédible : fausse citation, faux chiffre, fausse source. D'où la vérification systématique."
+        },
+        {
+          "id": "c3",
+          "format": "text",
+          "question": "Le texte qu'on écrit à une IA pour lui demander quelque chose s'appelle un « ______ » (mot anglais).",
+          "accept": ["prompt", "prompte", "prompt"],
+          "answer": "prompt",
+          "explanation": "Le « prompt » est votre consigne. Plus elle est claire et précise, meilleure est la réponse : contexte, but, format attendu."
+        },
+        {
+          "id": "c4",
+          "format": "choice",
+          "question": "Filtres anti-spam, recommandations de vidéos, reconnaissance faciale : ce sont…",
+          "choices": [
+            { "id": "a", "text": "De la magie" },
+            { "id": "b", "text": "Des applications d'IA déjà très répandues au quotidien" },
+            { "id": "c", "text": "De la pure science-fiction" }
+          ],
+          "answer": "b",
+          "explanation": "L'IA est déjà partout : messagerie, recommandations, traduction, photos… On l'utilise souvent sans le savoir."
+        },
+        {
+          "id": "c5",
+          "format": "truefalse",
+          "statement": "On peut donner sans risque ses mots de passe et données médicales à un chatbot en ligne.",
+          "answer": false,
+          "explanation": "Faux. On ne confie jamais d'informations sensibles à un service en ligne : elles peuvent être conservées et échapper à votre contrôle."
+        },
+        {
+          "id": "c6",
+          "format": "choice",
+          "question": "Pour utiliser l'IA de façon responsable, il vaut mieux…",
+          "choices": [
+            { "id": "a", "text": "Vérifier ses réponses et garder son esprit critique" },
+            { "id": "b", "text": "Tout croire sans contrôle" },
+            { "id": "c", "text": "Ne plus jamais réfléchir par soi-même" }
+          ],
+          "answer": "a",
+          "explanation": "L'IA est un outil d'aide, pas un oracle. On vérifie, on comprend, on décide : l'humain reste responsable."
+        }
+      ]
+    },
+    {
+      "slug": "escape-fake-news",
+      "type": "escape",
+      "theme": "emi",
+      "title": "Mission : la vidéo virale",
+      "description": "Un escape game d'enquête : démêlez le vrai du faux derrière une vidéo qui s'emballe.",
+      "icon": "🕵️",
+      "level": "Intermédiaire",
+      "estimatedMinutes": 12,
+      "status": "published",
+      "intro": "Une vidéo « choc » est partagée des milliers de fois en quelques heures. Vrai scoop ou manipulation ? En 4 étapes, menez l'enquête comme un véritable vérificateur de faits. Chaque bonne déduction débloque la salle suivante.",
+      "steps": [
+        {
+          "id": "s1",
+          "title": "Salle 1 — Le ton de l'alerte",
+          "narrative": "La publication crie : « PARTAGEZ AVANT QUE ÇA SOIT CENSURÉ ! Ils ne veulent pas que vous voyiez ça ! » Elle joue clairement sur la colère et la peur.",
+          "puzzle": {
+            "type": "choice",
+            "prompt": "Que vous apprend ce ton très émotionnel et pressant ?",
+            "choices": [
+              { "id": "a", "text": "Que l'info est forcément vraie" },
+              { "id": "b", "text": "Que l'urgence et l'émotion forte sont des signaux classiques de manipulation" },
+              { "id": "c", "text": "Qu'il faut partager immédiatement" }
+            ],
+            "solution": "b",
+            "hint": "Pourquoi vous pousser à partager AVANT de réfléchir ? À qui profite l'émotion ?",
+            "success": "Bien vu ! L'appel à l'émotion et à l'urgence vise à court-circuiter votre esprit critique. On respire, on enquête. La salle s'ouvre…"
+          }
+        },
+        {
+          "id": "s2",
+          "title": "Salle 2 — Qui a publié en premier ?",
+          "narrative": "Vous remontez à la source. Le compte d'origine est anonyme, créé hier, sans photo, et n'a jamais rien publié d'autre.",
+          "puzzle": {
+            "type": "choice",
+            "prompt": "Que conclure sur cette source ?",
+            "choices": [
+              { "id": "a", "text": "C'est une source fiable et reconnue" },
+              { "id": "b", "text": "C'est une source douteuse : prudence maximale" },
+              { "id": "c", "text": "L'origine n'a aucune importance" }
+            ],
+            "solution": "b",
+            "hint": "Un compte récent, anonyme et sans historique inspire-t-il confiance ?",
+            "success": "Exact ! Une source anonyme, neuve et sans historique est un drapeau rouge. On ne s'arrête pas là : vérifions l'image. Salle suivante !"
+          }
+        },
+        {
+          "id": "s3",
+          "title": "Salle 3 — L'image qui ne colle pas",
+          "narrative": "La vignette de la vidéo vous semble familière. Pour savoir si elle est ancienne ou détournée, il existe un outil précis.",
+          "puzzle": {
+            "type": "text",
+            "prompt": "Pour retrouver l'origine d'une image, on utilise la recherche d'image « ______ ». Tapez le mot manquant :",
+            "solution": "inversée",
+            "accept": ["inversee", "inverse", "inversé", "inversée"],
+            "hint": "Cette recherche remonte aux premières apparitions d'une image sur le web.",
+            "success": "Bravo ! La recherche d'image inversée révèle que la photo a 6 ans et vient d'un tout autre événement. Détournement confirmé. Dernière salle !"
+          }
+        },
+        {
+          "id": "s4",
+          "title": "Salle 4 — La décision finale",
+          "narrative": "Aucun média fiable ni vérificateur de faits ne confirme l'information. Tous les indices pointent vers une manipulation.",
+          "puzzle": {
+            "type": "choice",
+            "prompt": "Quelle est la bonne décision ?",
+            "choices": [
+              { "id": "a", "text": "Partager quand même, au cas où" },
+              { "id": "b", "text": "L'envoyer à toute la famille pour les prévenir" },
+              { "id": "c", "text": "Ne pas partager, et éventuellement signaler le contenu ou rétablir les faits" }
+            ],
+            "solution": "c",
+            "hint": "Dans le doute, partager fait-il plus de bien ou plus de mal ?",
+            "success": "Mission accomplie ! 🎉 Vous n'avez pas propagé l'infox et vous avez peut-être aidé d'autres à ne pas s'y laisser prendre. Bravo, vérificateur !"
+          }
+        }
+      ],
+      "outro": "Vous avez bouclé l'enquête ! Retenez les 4 réflexes du vérificateur : se méfier de l'émotion et de l'urgence, identifier la source, recouper et chercher l'origine des images, et ne pas partager dans le doute. Des médias de fact-checking existent pour vous aider."
+    }
+  ],
+  "lessons": [
+    {
+      "slug": "lecon-donnees-personnelles-rgpd",
+      "theme": "donnees-personnelles",
+      "title": "Vos données personnelles et vos droits",
+      "description": "Ce que sont vos données, pourquoi elles ont de la valeur, et comment le RGPD vous protège.",
+      "icon": "🔒",
+      "category": "lecon",
+      "estimatedMinutes": 5,
+      "status": "published",
+      "body": "# Vos données personnelles et vos droits\n\nChaque jour, vous laissez des **traces** : une recherche, un achat, une position, un « j'aime ». Mises bout à bout, elles en disent long sur vous. Apprendre à les protéger, c'est rester libre de ses choix.\n\n## Qu'est-ce qu'une donnée personnelle ?\n\nC'est **toute information** qui permet de vous identifier, directement ou non :\n\n- nom, adresse, email, numéro de téléphone ;\n- photo, voix, empreinte ;\n- localisation, adresse IP, historique de navigation.\n\n## Pourquoi ça compte ?\n\nVos données ont de la **valeur** : elles servent à vous proposer de la publicité ciblée, à établir des profils, parfois à prendre des décisions vous concernant. « Si c'est gratuit, c'est parfois vous le produit. »\n\n## Vos droits avec le RGPD\n\nLe **RGPD** (Règlement Général sur la Protection des Données) vous donne notamment le droit :\n\n- d'**accéder** aux données qu'un service détient sur vous ;\n- de les **rectifier** si elles sont fausses ;\n- de demander leur **effacement** (« droit à l'oubli ») ;\n- de vous **opposer** à certains usages.\n\n## Les bons réflexes\n\n- Ne donnez que le **strict nécessaire** dans les formulaires.\n- Vérifiez les **autorisations** des applications.\n- En cas de problème, vous pouvez saisir la **CNIL** (cnil.fr).\n\n> À retenir : vos données vous appartiennent. Le RGPD est là pour vous aider à en garder le contrôle."
+    },
+    {
+      "slug": "tuto-activer-double-authentification",
+      "theme": "cyber-malveillance",
+      "title": "Activer la double authentification (2FA)",
+      "description": "En quelques minutes, ajoutez un verrou supplémentaire à vos comptes les plus importants.",
+      "icon": "🔐",
+      "category": "tuto",
+      "estimatedMinutes": 4,
+      "status": "published",
+      "body": "# Activer la double authentification (2FA)\n\nLa **double authentification** (ou 2FA) ajoute une **seconde preuve** au moment de la connexion. Résultat : même si votre mot de passe est volé, votre compte reste protégé.\n\n## Comment ça marche ?\n\nAprès votre mot de passe, le service demande un **second facteur** :\n\n- un **code à usage unique** envoyé ou généré ;\n- une **application d'authentification** (Authenticator) ;\n- une **clé de sécurité** physique.\n\n## Marche à suivre\n\n1. Rendez-vous dans les **réglages** du compte (rubrique *Sécurité* ou *Connexion*).\n2. Cherchez **« Double authentification »** / *Authentification à deux facteurs* / *2FA*.\n3. Choisissez votre méthode. Une **application d'authentification** est plus sûre que le SMS.\n4. **Scannez le QR code** avec l'application, puis saisissez le code affiché pour confirmer.\n5. **Notez les codes de secours** et gardez-les en lieu sûr (en cas de perte du téléphone).\n\n## Par où commencer ?\n\nActivez la 2FA en priorité sur :\n\n- votre **boîte email** (elle sert à réinitialiser tous vos autres comptes) ;\n- vos comptes **bancaires** ;\n- vos **réseaux sociaux**.\n\n> Astuce : préférez une **application d'authentification** au SMS, plus vulnérable au détournement de numéro."
+    },
+    {
+      "slug": "tuto-regler-confidentialite-reseaux",
+      "theme": "donnees-personnelles",
+      "title": "Régler la confidentialité de ses réseaux sociaux",
+      "description": "Reprenez la main sur qui voit vos publications et vos informations.",
+      "icon": "⚙️",
+      "category": "tuto",
+      "estimatedMinutes": 5,
+      "status": "published",
+      "body": "# Régler la confidentialité de ses réseaux sociaux\n\nPar défaut, beaucoup de réglages favorisent le **partage large**. Quelques minutes suffisent pour reprendre le contrôle.\n\n## 1. Passez votre compte en privé\n\nUn **compte privé** n'est visible que des personnes que vous acceptez. C'est le réglage le plus protecteur pour la vie quotidienne.\n\n## 2. Choisissez votre audience\n\nPour chaque publication, vérifiez **qui peut la voir** : *Public*, *Amis*, *Amis sauf…*, ou une liste restreinte.\n\n## 3. Limitez les informations visibles\n\n- Masquez votre **numéro de téléphone** et votre **email**.\n- Évitez d'afficher votre **adresse**, votre **lieu de travail** ou vos **habitudes**.\n- Désactivez la **localisation** automatique des publications.\n\n## 4. Maîtrisez l'identification\n\nActivez la **validation des identifications** : vous décidez avant qu'une photo « taguée » apparaisse sur votre profil.\n\n## 5. Faites le ménage\n\n- Révoquez les **applications tierces** connectées que vous n'utilisez plus.\n- Vérifiez les **réglages de publicité** et limitez le suivi.\n\n> Bon réflexe : refaites ce tour des réglages **après chaque mise à jour** de l'application, car les options changent régulièrement."
+    },
+    {
+      "slug": "lecon-comprendre-ia",
+      "theme": "intelligence-artificielle",
+      "title": "Comprendre l'intelligence artificielle",
+      "description": "Ce qu'est (et n'est pas) une IA générative, et comment l'utiliser intelligemment.",
+      "icon": "🤖",
+      "category": "lecon",
+      "estimatedMinutes": 5,
+      "status": "published",
+      "body": "# Comprendre l'intelligence artificielle\n\nL'**intelligence artificielle** (IA) désigne des programmes capables de réaliser des tâches qui semblaient réservées aux humains : reconnaître une image, traduire, recommander, rédiger.\n\n## Les IA « génératives »\n\nLes assistants qui rédigent du texte ou créent des images sont des **IA génératives**. Elles ont appris sur d'**immenses quantités de données** et **prédisent** ce qui « va le mieux ensemble » (le mot suivant le plus probable, par exemple).\n\n> Important : elles produisent du **plausible**, pas forcément du **vrai**.\n\n## Forces et limites\n\n**Forces** : rapidité, aide à la rédaction, résumé, brainstorming, traduction, explication.\n\n**Limites** :\n\n- elles peuvent **inventer** des faits ou des sources (« hallucinations ») ;\n- elles reproduisent parfois des **biais** présents dans leurs données ;\n- elles ne **comprennent** pas comme un humain et ignorent ce qui est récent ou confidentiel.\n\n## Bien l'utiliser\n\n- Donnez une **consigne claire** (le « prompt ») : contexte, objectif, format.\n- **Vérifiez** toujours les informations importantes auprès de sources fiables.\n- Ne confiez **jamais** de données sensibles (mots de passe, données médicales).\n- Gardez l'esprit critique : **vous** restez responsable du résultat.\n\n> À retenir : l'IA est un **assistant**, pas un oracle. Bien utilisée, c'est un formidable outil ; mal utilisée, une source d'erreurs."
+    },
+    {
+      "slug": "lecon-verifier-information",
+      "theme": "emi",
+      "title": "Vérifier une information en 4 étapes",
+      "description": "Une méthode simple pour ne plus se faire piéger par les infox.",
+      "icon": "🔎",
+      "category": "lecon",
+      "estimatedMinutes": 4,
+      "status": "published",
+      "body": "# Vérifier une information en 4 étapes\n\nUne info qui circule vite n'est pas forcément vraie. Avant de **croire** ou de **partager**, prenez le réflexe de vérifier.\n\n## 1. D'où vient l'info ?\n\nCherchez la **source d'origine**. Est-elle identifiée, sérieuse, avec un auteur et une date ? Méfiez-vous des comptes anonymes ou récents.\n\n## 2. Qui le dit ailleurs ?\n\n**Recoupez** : l'information est-elle confirmée par **plusieurs médias fiables et indépendants** ? Si une seule source en parle, prudence.\n\n## 3. De quand ça date ?\n\nUne info ou une image peut être **vraie mais ancienne**, ressortie hors contexte. Vérifiez la **date** et le **contexte** réels.\n\n## 4. L'image est-elle authentique ?\n\nUtilisez la **recherche d'image inversée** pour retrouver l'origine d'une photo. Attention aussi aux **deepfakes** (vidéos/audios truqués par IA).\n\n## Les signaux d'alerte\n\n- Un ton qui joue sur la **peur** ou la **colère**.\n- Un appel à **partager vite**, « avant la censure ».\n- Une promesse ou une révélation **trop énorme** pour être vraie.\n\n> Dans le doute, on **ne partage pas**. Mieux vaut une minute de vérification qu'une infox de plus."
+    },
+    {
+      "slug": "tuto-reperer-images-trompeuses",
+      "theme": "emi",
+      "title": "Repérer une image trompeuse ou truquée",
+      "description": "Détournement de contexte, montages, deepfakes : les bons gestes pour vérifier une image.",
+      "icon": "🖼️",
+      "category": "tuto",
+      "estimatedMinutes": 4,
+      "status": "published",
+      "body": "# Repérer une image trompeuse ou truquée\n\nUne image vaut mille mots… et parfois mille mensonges. Voici comment garder l'œil critique.\n\n## La recherche d'image inversée\n\nC'est l'outil n°1. Il permet de retrouver **où et quand** une image est déjà apparue.\n\n1. Faites un **clic droit** sur l'image (ou une capture d'écran).\n2. Choisissez **« Rechercher l'image »** dans votre moteur de recherche.\n3. Observez les résultats : **date** d'apparition, **contexte** d'origine, articles de vérification.\n\n## Les types de tromperies\n\n- **Détournement de contexte** : une vraie photo avec une fausse légende ou une mauvaise date.\n- **Montage / retouche** : éléments ajoutés, effacés ou déformés.\n- **Deepfake** : visage ou voix imités par **intelligence artificielle**.\n\n## Indices qui doivent alerter\n\n- Des **détails incohérents** : ombres, reflets, mains, textes en arrière-plan déformés.\n- Une image **très basse qualité** (pour masquer les défauts d'un montage).\n- Une **émotion forte** provoquée immédiatement.\n\n## Le bon réflexe\n\nCroisez avec des **sources fiables** et des sites de **vérification des faits**. Si rien ne confirme l'image, **ne la partagez pas**.\n\n> Astuce : une image seule ne prouve rien. C'est le **contexte vérifié** qui fait l'information."
+    },
+    {
+      "slug": "lecon-sobriete-numerique",
+      "theme": "transition-numerique",
+      "title": "La sobriété numérique au quotidien",
+      "description": "Comprendre l'impact du numérique et adopter des gestes simples et utiles.",
+      "icon": "🌱",
+      "category": "lecon",
+      "estimatedMinutes": 4,
+      "status": "published",
+      "body": "# La sobriété numérique au quotidien\n\nLe numérique semble **immatériel**, mais il repose sur des **appareils**, des **centres de données** et des **réseaux** bien réels, qui consomment énergie et ressources.\n\n## Où est l'impact ?\n\nLa plus grande partie de l'empreinte vient de la **fabrication des appareils** (smartphones, ordinateurs, téléviseurs). Vient ensuite l'**usage** : streaming, stockage, échanges de données.\n\n## Les gestes qui comptent vraiment\n\n### Garder ses appareils plus longtemps\n\n- **Réparez** plutôt que remplacez (bonus réparation, ateliers).\n- Achetez **reconditionné** quand c'est possible.\n- Prolonger la vie d'un appareil est le geste **le plus efficace**.\n\n### Alléger ses usages\n\n- Réduisez la **qualité vidéo** quand la haute définition n'apporte rien (sur petit écran).\n- Privilégiez le **Wi-Fi** à la 4G/5G pour le streaming.\n- Faites le **ménage** : comptes inutilisés, emails et fichiers en double, abonnements oubliés.\n\n### Mieux consommer l'énergie\n\n- Éteignez box et appareils **inutilisés**.\n- Téléchargez plutôt que **relire en streaming** un contenu écouté en boucle.\n\n## Sobriété = sécurité aussi\n\nMoins de comptes et d'applis inutiles, c'est aussi **moins de données exposées** en cas de piratage. Sobriété et sécurité vont de pair.\n\n> À retenir : le geste le plus écologique reste de **faire durer** ce que l'on possède déjà."
+    },
+    {
+      "slug": "tuto-gerer-cookies-traceurs",
+      "theme": "donnees-personnelles",
+      "title": "Gérer les cookies et les traceurs",
+      "description": "Comprendre les bandeaux cookies et limiter le pistage publicitaire.",
+      "icon": "🍪",
+      "category": "tuto",
+      "estimatedMinutes": 4,
+      "status": "published",
+      "body": "# Gérer les cookies et les traceurs\n\nÀ chaque visite, un bandeau vous parle de **cookies**. Que faire de ces fenêtres ? Voici l'essentiel.\n\n## C'est quoi, un cookie ?\n\nUn petit fichier déposé par un site. Certains sont **utiles** (rester connecté, garder un panier), d'autres servent à **vous pister** pour la publicité à travers les sites.\n\n## Sur le bandeau cookies\n\n- Vous avez le droit de **refuser** aussi facilement que d'accepter.\n- Cliquez sur **« Tout refuser »** ou **« Personnaliser »** plutôt que d'accepter par réflexe.\n- Les cookies **strictement nécessaires** au fonctionnement restent, c'est normal.\n\n## Réglages utiles du navigateur\n\n- Activez le **blocage des traceurs** / protection renforcée contre le pistage.\n- **Supprimez régulièrement** les cookies et l'historique.\n- Utilisez la **navigation privée** pour une session ponctuelle (attention : elle ne vous rend pas anonyme).\n\n## Aller plus loin\n\n- Un **bloqueur de publicités/traceurs** réputé réduit fortement le suivi.\n- Limitez l'**identifiant publicitaire** dans les réglages de votre smartphone.\n\n> Bon à savoir : refuser les cookies de pub ne casse (presque) jamais un site. Vous gardez l'essentiel, sans le pistage."
+    }
+  ],
+  "parcours": [
+    {
+      "slug": "parcours-vie-privee",
+      "theme": "donnees-personnelles",
+      "title": "Parcours : Maîtriser sa vie privée",
+      "description": "De la théorie aux réglages concrets, reprenez le contrôle de vos données.",
+      "icon": "🔒",
+      "status": "published",
+      "items": [
+        { "kind": "lesson", "ref": "lecon-donnees-personnelles-rgpd" },
+        { "kind": "activity", "ref": "quiz-donnees-personnelles" },
+        { "kind": "lesson", "ref": "tuto-gerer-cookies-traceurs" },
+        { "kind": "activity", "ref": "quiz-vie-privee-smartphone" },
+        { "kind": "lesson", "ref": "tuto-regler-confidentialite-reseaux" }
+      ]
+    },
+    {
+      "slug": "parcours-esprit-critique",
+      "theme": "emi",
+      "title": "Parcours : Aiguiser son esprit critique",
+      "description": "Apprendre à vérifier l'information et à déjouer les manipulations en ligne.",
+      "icon": "🔎",
+      "status": "published",
+      "items": [
+        { "kind": "lesson", "ref": "lecon-verifier-information" },
+        { "kind": "activity", "ref": "quiz-desinformation" },
+        { "kind": "lesson", "ref": "tuto-reperer-images-trompeuses" },
+        { "kind": "activity", "ref": "escape-fake-news" },
+        { "kind": "activity", "ref": "quiz-reseaux-sociaux" }
+      ]
+    },
+    {
+      "slug": "parcours-ia-au-quotidien",
+      "theme": "intelligence-artificielle",
+      "title": "Parcours : L'IA au quotidien",
+      "description": "Comprendre l'intelligence artificielle et l'utiliser avec discernement.",
+      "icon": "🤖",
+      "status": "published",
+      "items": [
+        { "kind": "lesson", "ref": "lecon-comprendre-ia" },
+        { "kind": "activity", "ref": "quiz-intelligence-artificielle" },
+        { "kind": "activity", "ref": "enigmes-intelligence-artificielle" }
+      ]
+    },
+    {
+      "slug": "parcours-cybersecurite-essentiel",
+      "theme": "cyber-malveillance",
+      "title": "Parcours : Cybersécurité essentielle",
+      "description": "Les fondamentaux pour se protéger : mots de passe, 2FA et arnaques.",
+      "icon": "🛡️",
+      "status": "published",
+      "items": [
+        { "kind": "lesson", "ref": "lecon-mot-de-passe" },
+        { "kind": "activity", "ref": "quiz-mots-de-passe-2fa" },
+        { "kind": "lesson", "ref": "tuto-activer-double-authentification" },
+        { "kind": "activity", "ref": "quiz-arnaques-en-ligne" },
+        { "kind": "activity", "ref": "enigmes-cybersecurite" }
+      ]
+    }
+  ]
+}

@@ -242,6 +242,16 @@ route('DELETE', '/api/admin/themes/:id', admin((req, res, { params }) => {
   content.deleteTheme(params.id); sendJson(res, 200, { ok: true });
 }));
 
+// Import / Export de contenu (packs réutilisables, sans données d'apprenant)
+route('GET', '/api/admin/export', admin((req, res) =>
+  sendJson(res, 200, content.exportContent())));
+route('POST', '/api/admin/import', admin(async (req, res) => {
+  const body = await readJsonBody(req, 8 * 1024 * 1024);
+  const mode = body && body.mode === 'replace' ? 'replace' : 'merge';
+  const bundle = body && typeof body.bundle === 'object' && body.bundle ? body.bundle : body;
+  sendJson(res, 200, { ok: true, counts: content.importContent(bundle, { mode }) });
+}));
+
 // =====================================================================
 //  Sérialisation & utilitaires
 // =====================================================================

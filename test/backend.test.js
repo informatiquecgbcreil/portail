@@ -116,3 +116,64 @@ test('CRUD thème : upsert et liste', () => {
   assert.ok(content.listThemes().some((x) => x.id === 'theme-test'));
   content.deleteTheme('theme-test');
 });
+
+const SAMPLE_PACK = {
+  version: 1,
+  themes: [{ id: 'pack-theme', label: 'Thème du pack', icon: '🧩', color: '#abcdef' }],
+  activities: [{
+    slug: 'pack-quiz', type: 'quiz', theme: 'pack-theme', title: 'Quiz du pack',
+    icon: '❓', estimatedMinutes: 3, status: 'published',
+    questions: [{ id: 'q1', text: '2+2 ?', choices: [{ id: 'a', text: '4' }, { id: 'b', text: '5' }], answer: 'a', explanation: 'Quatre.' }],
+  }],
+  lessons: [{ slug: 'pack-lecon', theme: 'pack-theme', title: 'Leçon du pack', category: 'tuto', body: '# Salut', status: 'published' }],
+  parcours: [{
+    slug: 'pack-parcours', theme: 'pack-theme', title: 'Parcours du pack', status: 'published',
+    items: [{ kind: 'lesson', ref: 'pack-lecon' }, { kind: 'activity', ref: 'pack-quiz' }],
+  }],
+};
+
+test('import (merge) : crée thèmes, activités, leçons et parcours', () => {
+  const counts = content.importContent(structuredClone(SAMPLE_PACK), { mode: 'merge' });
+  assert.deepEqual(counts, { themes: 1, activities: 1, lessons: 1, parcours: 1 });
+
+  assert.ok(content.listThemes().some((t) => t.id === 'pack-theme'));
+  const quiz = content.getActivity('pack-quiz');
+  assert.equal(quiz.title, 'Quiz du pack');
+  assert.equal(quiz.questions.length, 1, 'le contenu du quiz est conservé');
+  assert.ok(content.getLesson('pack-lecon'));
+  const p = content.getParcours('pack-parcours');
+  assert.equal(p.items.length, 2, 'les items du parcours sont résolus');
+});
+
+test('import (merge) : met à jour un élément existant par slug', () => {
+  const pack = structuredClone(SAMPLE_PACK);
+  pack.activities[0].title = 'Quiz du pack (mis à jour)';
+  content.importContent(pack, { mode: 'merge' });
+  assert.equal(content.getActivity('pack-quiz').title, 'Quiz du pack (mis à jour)');
+  // Pas de doublon : un seul slug pack-quiz
+  assert.equal(content.listActivityMeta({ includeDrafts: true }).filter((a) => a.slug === 'pack-quiz').length, 1);
+});
+
+test('export : round-trip ré-importable', () => {
+  const dump = content.exportContent();
+  assert.ok(Array.isArray(dump.activities) && Array.isArray(dump.lessons) && Array.isArray(dump.parcours));
+  assert.ok(dump.activities.some((a) => a.slug === 'pack-quiz' && a.questions), 'export inclut le contenu des activités');
+  // L'export doit pouvoir être réimporté sans erreur
+  const counts = content.importContent(dump, { mode: 'merge' });
+  assert.ok(counts.activities >= 1 && counts.lessons >= 1);
+});
+
+test('import : rejette un format invalide', () => {
+  assert.throws(() => content.importContent(null), /invalide/i);
+  assert.throws(() => content.importContent({}), /Aucun contenu/i);
+});
+
+test('import (replace) : remplace tout le contenu sans toucher au reste', () => {
+  const counts = content.importContent(structuredClone(SAMPLE_PACK), { mode: 'replace' });
+  assert.deepEqual(counts, { themes: 1, activities: 1, lessons: 1, parcours: 1 });
+  // Tout l'ancien contenu a disparu, seul le pack subsiste
+  assert.equal(content.listThemes().length, 1);
+  assert.equal(content.listActivityMeta({ includeDrafts: true }).length, 1);
+  assert.equal(content.getActivity('quiz-cybersecurite', { includeDrafts: true }), null, 'ancien contenu effacé');
+  assert.ok(content.getActivity('pack-quiz'), 'le pack est bien présent');
+});

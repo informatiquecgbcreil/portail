@@ -58,7 +58,7 @@ Puis ouvrir :
 
 ## 🛠️ Gérer le contenu depuis l'espace formateur
 
-Tout le contenu vit en base SQLite et se gère depuis **`/admin`** (5 onglets) :
+Tout le contenu vit en base SQLite et se gère depuis **`/admin`** (6 onglets) :
 
 - **🎮 Activités** — créer/éditer/dupliquer/supprimer des **quiz**, **escape games**,
   **défis** et **simulateurs** via des formulaires dédiés. Chaque activité peut être
@@ -70,9 +70,32 @@ Tout le contenu vit en base SQLite et se gère depuis **`/admin`** (5 onglets) :
 - **🛤️ Parcours** — assembler une suite ordonnée d'activités et de leçons ;
   l'apprenant est guidé d'étape en étape avec une barre de progression.
 - **🎨 Thèmes** — gérer les thématiques (nom, icône, couleur).
+- **🔁 Import / Export** — **sauvegarder** tout le contenu en un fichier JSON, et
+  **importer** des packs prêts à l'emploi (voir ci-dessous). L'import ne touche
+  **jamais** aux apprenants ni à leurs résultats.
 - **📊 Tableau de bord** — suivi anonyme par apprenant + export CSV.
 
 > Les modifications sont immédiates : pas besoin de redémarrer le serveur.
+
+### 📦 Importer un pack de contenu
+
+Des **packs** thématiques prêts à l'emploi sont fournis dans `data/imports/`.
+Pour les ajouter à une instance **déjà en service** (sans repartir de zéro) :
+
+1. Ouvrez **`/admin`** → onglet **🔁 Import / Export**.
+2. Choisissez le fichier (ex. `data/imports/numerique-complet.json`) **ou** collez son JSON.
+3. Mode **« Fusionner »** (ajoute / met à jour par `slug`) ou **« Remplacer »**
+   (efface tout le contenu existant puis importe). Cliquez sur **Importer**.
+
+Pack fourni :
+
+- **`numerique-complet.json`** — *Tout le numérique* : 2 thèmes (vie privée, IA),
+  8 quiz, 2 défis, 1 escape game, 8 leçons/tutos et 4 parcours couvrant
+  cybersécurité, données personnelles & RGPD, réseaux sociaux, désinformation,
+  intelligence artificielle, arnaques en ligne et citoyenneté numérique.
+
+Le format d'un pack est exactement celui produit par l'**Export** :
+`{ themes[], activities[], lessons[], parcours[] }`.
 
 ### Amorçage (contenu « usine »)
 
@@ -143,6 +166,7 @@ portail/
 │   ├── activities/*.json   # Activités (amorçage)
 │   ├── lessons/*.json      # Leçons & tutos (amorçage)
 │   ├── parcours/*.json     # Parcours (amorçage)
+│   ├── imports/*.json      # Packs de contenu à importer depuis l'admin
 │   └── portail.db          # Base SQLite (créée au 1er lancement, non versionnée)
 ├── public/                 # Frontend apprenant (HTML/CSS/JS, sans build)
 │   ├── index.html, css/, js/
