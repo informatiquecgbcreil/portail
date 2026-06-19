@@ -1,0 +1,989 @@
+From 89873e7e06c0b2a901b64b471f9efaf7b7c71c82 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 18 Jun 2026 09:34:10 +0000
+Subject: [PATCH] =?UTF-8?q?Glossaire=20du=20num=C3=A9rique=20:=20page=20d?=
+ =?UTF-8?q?=C3=A9di=C3=A9e=20+=20admin=20+=20~110=20termes?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Contenu : data/glossary.json — 109 termes pour débutants (définition simple
+  + comparaison imagée), répartis en 8 catégories.
+- Backend : table glossary (amorcée indépendamment, donc chargée même sur une
+  base existante), API publique /api/glossary, CRUD admin, intégration à
+  l'import/export.
+- Front : page /#/glossaire (accessible sans code) avec recherche insensible
+  aux accents, tri A→Z (index alphabétique) ou par thème ; lien dans l'en-tête,
+  encart sur l'accueil et sur l'onboarding.
+- Admin : onglet « 📖 Glossaire » (ajout/édition/suppression de termes).
+- Tests : amorçage, CRUD, tri, import/export du glossaire. README mis à jour.
+
+Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01R256LJJK2QgREA5e1ZQP4J
+---
+ README.md                |  28 +++++--
+ data/glossary.json       | 126 ++++++++++++++++++++++++++++++
+ public/admin/admin.js    |   2 +
+ public/admin/glossary.js | 105 +++++++++++++++++++++++++
+ public/css/styles.css    |  56 ++++++++++++++
+ public/index.html        |   1 +
+ public/js/api.js         |   1 +
+ public/js/app.js         | 162 ++++++++++++++++++++++++++++++++++++++-
+ server/content.js        | 155 +++++++++++++++++++++++++++++++++++--
+ server/index.js          |  13 ++++
+ test/backend.test.js     |  40 +++++++++-
+ 11 files changed, 674 insertions(+), 15 deletions(-)
+ create mode 100644 data/glossary.json
+ create mode 100644 public/admin/glossary.js
+
+diff --git a/README.md b/README.md
+index 76d09e3..0163c79 100644
+--- a/README.md
++++ b/README.md
+@@ -58,7 +58,7 @@ Puis ouvrir :
+ 
+ ## 🛠️ Gérer le contenu depuis l'espace formateur
+ 
+-Tout le contenu vit en base SQLite et se gère depuis **`/admin`** (6 onglets) :
++Tout le contenu vit en base SQLite et se gère depuis **`/admin`** (7 onglets) :
+ 
+ - **🎮 Activités** — créer/éditer/dupliquer/supprimer des **quiz**, **escape games**,
+   **défis** et **simulateurs** via des formulaires dédiés. Chaque activité peut être
+@@ -69,6 +69,9 @@ Tout le contenu vit en base SQLite et se gère depuis **`/admin`** (6 onglets) :
+   en direct), catégorisées en *leçon*, *tuto* ou *ressource*.
+ - **🛤️ Parcours** — assembler une suite ordonnée d'activités et de leçons ;
+   l'apprenant est guidé d'étape en étape avec une barre de progression.
++- **📖 Glossaire** — gérer le **dictionnaire du numérique** présenté aux apprenants :
++  ajouter/éditer/supprimer des termes (définition simple + comparaison imagée +
++  synonymes), classés par catégories.
+ - **🎨 Thèmes** — gérer les thématiques (nom, icône, couleur).
+ - **🔁 Import / Export** — **sauvegarder** tout le contenu en un fichier JSON, et
+   **importer** des packs prêts à l'emploi (voir ci-dessous). L'import ne touche
+@@ -95,12 +98,26 @@ Pack fourni :
+   intelligence artificielle, arnaques en ligne et citoyenneté numérique.
+ 
+ Le format d'un pack est exactement celui produit par l'**Export** :
+-`{ themes[], activities[], lessons[], parcours[] }`.
++`{ themes[], activities[], lessons[], parcours[], glossary[] }`.
++
++## 📖 Glossaire du numérique
++
++Une **page dédiée** (`/#/glossaire`, lien « Glossaire » dans l'en-tête) propose un
++**dictionnaire pour débutants** : chaque terme est expliqué simplement et illustré
++par une **comparaison imagée** du quotidien. La page offre une **recherche**
++instantanée (insensible aux accents, qui cherche aussi dans les synonymes) et deux
++tris : **A → Z** (avec index alphabétique) ou **par thème**. Elle est consultable
++**sans code apprenant**.
++
++Le glossaire est **amorcé automatiquement** depuis `data/glossary.json` (≈ 110
++termes répartis en 8 catégories) — y compris sur une base déjà existante, puisque
++chaque table s'amorce indépendamment. Il s'édite ensuite depuis l'onglet
++**📖 Glossaire** de l'admin et fait partie de l'**Import / Export**.
+ 
+ ### Amorçage (contenu « usine »)
+ 
+-Au **premier démarrage**, si la base est vide, elle est amorcée à partir des
+-fichiers JSON de `data/` (`activities/`, `lessons/`, `parcours/`, `themes.json`).
++Au **premier démarrage**, chaque table vide est amorcée à partir des fichiers JSON
++de `data/` (`activities/`, `lessons/`, `parcours/`, `themes.json`, `glossary.json`).
+ Ensuite, **la base de données fait foi** : les fichiers servent uniquement de
+ contenu initial / d'exemples versionnés. Pour repartir du contenu d'usine,
+ supprimez le fichier `data/portail.db` et relancez.
+@@ -159,10 +176,11 @@ portail/
+ ├── server/                 # Serveur Node natif (API + statique)
+ │   ├── index.js            # Routeur HTTP (public + CRUD admin)
+ │   ├── db.js               # Suivi : apprenants, événements, tentatives
+-│   ├── content.js          # Contenu : activités/leçons/parcours/thèmes + amorçage
++│   ├── content.js          # Contenu : activités/leçons/parcours/thèmes/glossaire + amorçage
+ │   └── lib/                # config, codes anonymes, slugs, auth, helpers
+ ├── data/
+ │   ├── themes.json         # Thématiques (amorçage)
++│   ├── glossary.json       # Glossaire du numérique (amorçage)
+ │   ├── activities/*.json   # Activités (amorçage)
+ │   ├── lessons/*.json      # Leçons & tutos (amorçage)
+ │   ├── parcours/*.json     # Parcours (amorçage)
+diff --git a/data/glossary.json b/data/glossary.json
+new file mode 100644
+index 0000000..7f453b0
+--- /dev/null
++++ b/data/glossary.json
+@@ -0,0 +1,126 @@
++{
++  "version": 1,
++  "name": "Glossaire du numérique",
++  "description": "Dictionnaire de poche du numérique, pensé pour les débutants : chaque terme est expliqué simplement, avec une comparaison imagée du quotidien.",
++  "categories": [
++    { "id": "internet", "label": "Internet & le Web", "icon": "🌐", "color": "#3b82f6" },
++    { "id": "materiel", "label": "Matériel & appareils", "icon": "💻", "color": "#64748b" },
++    { "id": "logiciel", "label": "Logiciels & applications", "icon": "🧩", "color": "#8b5cf6" },
++    { "id": "donnees", "label": "Données & vie privée", "icon": "🔒", "color": "#6366f1" },
++    { "id": "securite", "label": "Sécurité & arnaques", "icon": "🛡️", "color": "#ef4444" },
++    { "id": "reseaux", "label": "Réseaux sociaux & communication", "icon": "💬", "color": "#ec4899" },
++    { "id": "ia", "label": "Intelligence artificielle", "icon": "🤖", "color": "#14b8a6" },
++    { "id": "usages", "label": "Usages & culture numérique", "icon": "🧭", "color": "#f59e0b" }
++  ],
++  "terms": [
++    { "slug": "internet", "term": "Internet", "category": "internet", "aliases": ["le Net", "la Toile"], "definition": "Le réseau mondial qui relie entre eux des milliards d'ordinateurs et d'appareils, partout sur la planète.", "example": "Comme un immense réseau de routes qui relie toutes les villes du monde : Internet, ce sont les routes ; ce qui circule dessus (sites, mails, vidéos), ce sont les voitures." },
++    { "slug": "web", "term": "Web (World Wide Web)", "category": "internet", "aliases": ["WWW", "la Toile"], "definition": "L'ensemble des pages et des sites que l'on consulte avec un navigateur. Le Web fonctionne grâce à Internet, mais ce n'est pas tout à fait la même chose.", "example": "Si Internet est le réseau de routes, le Web est l'ensemble des boutiques et des maisons que l'on visite en circulant dessus." },
++    { "slug": "site-web", "term": "Site web", "category": "internet", "aliases": ["site internet"], "definition": "Un ensemble de pages regroupées au même endroit, appartenant à une même personne ou organisation (par exemple le site d'une mairie).", "example": "Comme un magazine : la couverture est la page d'accueil, et chaque article est une page différente." },
++    { "slug": "page-web", "term": "Page web", "category": "internet", "definition": "Un écran de contenu (texte, images, vidéos) que l'on affiche dans son navigateur. Un site est composé de plusieurs pages.", "example": "Comme une page d'un livre : on en tourne une pour passer à la suivante en cliquant sur les liens." },
++    { "slug": "navigateur", "term": "Navigateur", "category": "internet", "aliases": ["browser", "Chrome", "Firefox", "Safari", "Edge"], "definition": "Le logiciel qui permet d'ouvrir et de lire les pages du Web (Chrome, Firefox, Safari, Edge…).", "example": "Comme la voiture qui vous emmène de boutique en boutique sur les routes du Web." },
++    { "slug": "moteur-de-recherche", "term": "Moteur de recherche", "category": "internet", "aliases": ["Google", "Qwant", "Bing"], "definition": "Un service où l'on tape ce que l'on cherche pour obtenir une liste de pages susceptibles de répondre (Google, Qwant, Bing…).", "example": "Comme un bibliothécaire à qui vous décrivez ce que vous cherchez et qui vous indique aussitôt les bons rayons." },
++    { "slug": "url", "term": "URL (adresse web)", "category": "internet", "aliases": ["adresse web", "lien", "adresse du site"], "definition": "L'adresse d'une page, qui s'écrit dans la barre du haut du navigateur (par exemple www.service-public.fr).", "example": "Comme l'adresse postale d'une maison : elle dit précisément où se trouve la page que vous voulez visiter." },
++    { "slug": "lien-hypertexte", "term": "Lien (hypertexte)", "category": "internet", "aliases": ["lien cliquable", "hyperlien"], "definition": "Un mot, un bouton ou une image sur lequel on clique pour aller vers une autre page. Souvent souligné ou coloré.", "example": "Comme une porte : on clique dessus pour passer d'une pièce (page) à une autre." },
++    { "slug": "wifi", "term": "Wi-Fi", "category": "internet", "definition": "Une façon de connecter sans fil vos appareils à Internet, chez vous ou dans un lieu public, grâce aux ondes.", "example": "Comme la radio : l'information voyage dans l'air, sans câble, entre votre box et votre téléphone." },
++    { "slug": "box-routeur", "term": "Box / routeur", "category": "internet", "aliases": ["box internet", "routeur"], "definition": "Le petit boîtier fourni par votre opérateur qui apporte Internet dans votre logement et le distribue à vos appareils.", "example": "Comme le robinet d'eau de la maison : tout passe par lui pour alimenter les différentes pièces." },
++    { "slug": "serveur", "term": "Serveur", "category": "internet", "definition": "Un ordinateur très puissant, allumé en permanence, qui stocke des sites ou des services et les envoie à ceux qui les demandent.", "example": "Comme la cuisine d'un restaurant : vous (le client) passez commande, le serveur prépare et vous apporte la page demandée." },
++    { "slug": "cloud", "term": "Cloud (le nuage)", "category": "internet", "aliases": ["le nuage", "stockage en ligne"], "definition": "Le fait de stocker ses fichiers (photos, documents) non pas sur son appareil, mais sur des serveurs distants, accessibles via Internet.", "example": "Comme un garde-meuble : vos affaires ne sont pas chez vous mais dans un entrepôt sécurisé, que vous pouvez récupérer quand vous voulez." },
++    { "slug": "telechargement", "term": "Télécharger", "category": "internet", "aliases": ["download"], "definition": "Recevoir un fichier depuis Internet vers votre appareil (une pièce jointe, une appli, une photo).", "example": "Comme faire venir un colis chez vous : le fichier voyage d'Internet jusqu'à votre appareil." },
++    { "slug": "televersement", "term": "Téléverser (envoyer)", "category": "internet", "aliases": ["upload", "importer", "envoyer"], "definition": "L'inverse du téléchargement : envoyer un fichier de votre appareil vers Internet (publier une photo, joindre un document).", "example": "Comme poster une lettre : vous envoyez quelque chose de chez vous vers l'extérieur." },
++    { "slug": "https", "term": "HTTPS (le cadenas 🔒)", "category": "internet", "aliases": ["cadenas", "connexion sécurisée"], "definition": "Le petit cadenas à gauche de l'adresse indique que l'échange entre vous et le site est chiffré, donc protégé des regards. Attention : il ne garantit pas que le site soit honnête.", "example": "Comme une enveloppe scellée au lieu d'une carte postale : personne ne peut lire au passage… mais cela ne dit pas si l'expéditeur est digne de confiance." },
++    { "slug": "adresse-ip", "term": "Adresse IP", "category": "internet", "definition": "Un numéro attribué à votre connexion pour vous identifier sur Internet, le temps de votre navigation.", "example": "Comme la plaque d'immatriculation d'une voiture : elle permet de savoir d'où vient et où va l'information." },
++    { "slug": "debit", "term": "Débit (vitesse de connexion)", "category": "internet", "aliases": ["vitesse", "Mo/s", "Mbit/s"], "definition": "La quantité d'informations que votre connexion peut transporter par seconde. Plus le débit est élevé, plus tout va vite.", "example": "Comme un tuyau d'eau : plus il est large, plus l'eau (les données) s'écoule vite." },
++    { "slug": "fibre-adsl-4g-5g", "term": "Fibre, ADSL, 4G / 5G", "category": "internet", "definition": "Différentes technologies pour se connecter : la fibre et l'ADSL passent par un câble dans le logement ; la 4G et la 5G passent par les ondes du téléphone mobile.", "example": "Comme différents moyens de transport pour le même trajet : certains sont plus rapides (fibre, 5G) que d'autres (ADSL)." },
++    { "slug": "materiel", "term": "Matériel (hardware)", "category": "materiel", "aliases": ["hardware"], "definition": "Tout ce qui est physique et que l'on peut toucher dans un appareil : l'écran, le clavier, les composants internes.", "example": "Comme le corps d'un être vivant : la partie concrète, par opposition au logiciel qui en serait l'esprit." },
++    { "slug": "ordinateur", "term": "Ordinateur", "category": "materiel", "aliases": ["PC", "Mac"], "definition": "Une machine qui permet d'écrire, de naviguer sur Internet, de regarder des vidéos, de ranger ses fichiers, etc. Il en existe des fixes et des portables.", "example": "Comme un couteau suisse : un seul outil pour énormément de tâches différentes." },
++    { "slug": "smartphone", "term": "Smartphone", "category": "materiel", "aliases": ["téléphone", "portable", "mobile"], "definition": "Un téléphone mobile qui fait aussi office de petit ordinateur : Internet, applications, photos, GPS…", "example": "Comme un ordinateur de poche qui sert aussi de téléphone, d'appareil photo et de boussole." },
++    { "slug": "tablette", "term": "Tablette", "category": "materiel", "definition": "Un appareil à écran tactile, plus grand qu'un téléphone et sans clavier physique, pratique pour lire, regarder et naviguer.", "example": "Comme un grand smartphone, ou un ordinateur simplifié que l'on commande au doigt." },
++    { "slug": "processeur", "term": "Processeur (CPU)", "category": "materiel", "aliases": ["CPU", "puce"], "definition": "Le composant qui calcule et fait fonctionner l'appareil. Plus il est puissant, plus l'appareil est rapide.", "example": "Comme le cerveau de la machine : c'est lui qui réfléchit et donne les ordres." },
++    { "slug": "ram", "term": "Mémoire vive (RAM)", "category": "materiel", "aliases": ["RAM", "mémoire"], "definition": "La mémoire de travail qui garde sous la main ce que l'appareil utilise à l'instant. Elle s'efface quand on éteint.", "example": "Comme un plan de travail en cuisine : plus il est grand, plus on peut cuisiner de plats en même temps sans s'emmêler." },
++    { "slug": "stockage", "term": "Stockage (disque dur / SSD)", "category": "materiel", "aliases": ["disque dur", "SSD", "mémoire de stockage"], "definition": "L'endroit où sont rangés durablement vos fichiers (photos, documents), même appareil éteint.", "example": "Comme une armoire : on y range ses affaires pour les retrouver plus tard ; plus elle est grande, plus on peut garder de choses." },
++    { "slug": "cle-usb", "term": "Clé USB", "category": "materiel", "aliases": ["clé", "support amovible"], "definition": "Un petit objet que l'on branche pour transporter ou sauvegarder des fichiers d'un appareil à un autre.", "example": "Comme une petite valise dans laquelle on emporte ses documents d'un endroit à un autre." },
++    { "slug": "peripherique", "term": "Périphérique", "category": "materiel", "aliases": ["accessoire"], "definition": "Un appareil que l'on branche à l'ordinateur pour l'utiliser : clavier, souris, imprimante, casque, webcam…", "example": "Comme les accessoires d'une voiture : ils s'ajoutent à la machine principale pour rendre des services en plus." },
++    { "slug": "bluetooth", "term": "Bluetooth", "category": "materiel", "definition": "Une connexion sans fil de courte portée pour relier deux appareils proches (un casque à un téléphone, par exemple).", "example": "Comme un fil invisible et court entre deux objets posés à côté l'un de l'autre." },
++    { "slug": "objet-connecte", "term": "Objet connecté", "category": "materiel", "aliases": ["IoT", "montre connectée", "enceinte connectée"], "definition": "Un objet du quotidien relié à Internet : montre, enceinte, thermostat, télévision… capable d'échanger des informations.", "example": "Comme une ampoule à qui l'on aurait donné un téléphone : elle peut désormais recevoir des ordres à distance." },
++    { "slug": "carte-sim", "term": "Carte SIM", "category": "materiel", "definition": "La petite carte glissée dans un téléphone qui lui donne son numéro et l'accès au réseau mobile de l'opérateur.", "example": "Comme une carte d'abonnement : c'est elle qui prouve que vous avez le droit de téléphoner et d'utiliser le réseau." },
++    { "slug": "logiciel", "term": "Logiciel (software)", "category": "logiciel", "aliases": ["software", "programme"], "definition": "Un programme qui fait fonctionner l'appareil ou rend un service précis (traitement de texte, jeu, navigateur…).", "example": "Comme une recette de cuisine : une suite d'instructions que la machine suit pour obtenir un résultat." },
++    { "slug": "application", "term": "Application (appli)", "category": "logiciel", "aliases": ["appli", "app"], "definition": "Un logiciel, souvent sur téléphone ou tablette, dédié à une tâche : météo, banque, messagerie, photos…", "example": "Comme un appareil spécialisé : une appli pour la météo, une autre pour les messages, comme on a un grille-pain et une bouilloire." },
++    { "slug": "systeme-exploitation", "term": "Système d'exploitation (OS)", "category": "logiciel", "aliases": ["OS", "Windows", "Android", "iOS", "macOS"], "definition": "Le logiciel principal qui fait tourner l'appareil et sur lequel s'installent toutes les applis (Windows, Android, iOS…).", "example": "Comme le chef d'orchestre : il coordonne tous les musiciens (les applis) pour que tout joue ensemble." },
++    { "slug": "mise-a-jour", "term": "Mise à jour", "category": "logiciel", "aliases": ["update"], "definition": "Une nouvelle version d'un logiciel qui corrige des défauts, bouche des failles de sécurité ou ajoute des fonctions. À installer sans tarder.", "example": "Comme la révision d'une voiture : on change les pièces usées et on répare ce qui pourrait poser problème." },
++    { "slug": "installer", "term": "Installer / désinstaller", "category": "logiciel", "definition": "Installer, c'est ajouter une appli à son appareil ; désinstaller, c'est l'enlever quand on ne s'en sert plus.", "example": "Comme emménager un meuble dans une pièce, puis le sortir quand on n'en a plus besoin." },
++    { "slug": "fichier", "term": "Fichier", "category": "logiciel", "definition": "Un document enregistré dans l'appareil : une photo, un texte, une musique, une vidéo… chacun porte un nom.", "example": "Comme une feuille de papier rangée et nommée, que l'on peut retrouver, copier ou jeter." },
++    { "slug": "dossier", "term": "Dossier", "category": "logiciel", "aliases": ["répertoire"], "definition": "Un rangement qui regroupe plusieurs fichiers pour s'y retrouver (par exemple un dossier « Vacances » plein de photos).", "example": "Comme une chemise cartonnée dans laquelle on classe des feuilles qui vont ensemble." },
++    { "slug": "format-fichier", "term": "Format de fichier", "category": "logiciel", "aliases": ["PDF", "JPG", "MP3", "extension"], "definition": "Le type d'un fichier, indiqué par les lettres après le point de son nom : .pdf (document), .jpg (image), .mp3 (son)…", "example": "Comme la forme d'un emballage : on devine au premier coup d'œil s'il contient un texte, une image ou une musique." },
++    { "slug": "icone", "term": "Icône", "category": "logiciel", "definition": "Le petit dessin sur lequel on appuie pour ouvrir une appli ou un fichier.", "example": "Comme un panneau de signalisation : un petit symbole qui indique d'un coup d'œil ce qui se cache derrière." },
++    { "slug": "bug", "term": "Bug (bogue)", "category": "logiciel", "aliases": ["bogue", "plantage"], "definition": "Un défaut ou un comportement anormal d'un logiciel : l'appli se bloque, fait une erreur ou se ferme toute seule.", "example": "Comme un grain de sable dans un rouage : ça coince un instant. Souvent, redémarrer suffit à régler le souci." },
++    { "slug": "notification", "term": "Notification", "category": "logiciel", "aliases": ["alerte"], "definition": "Un petit message qui apparaît pour vous prévenir de quelque chose (un nouveau message, un rappel). On peut les régler ou les couper.", "example": "Comme quelqu'un qui vous tape sur l'épaule pour attirer votre attention : utile, mais on peut demander un peu de calme." },
++    { "slug": "parametres", "term": "Paramètres (réglages)", "category": "logiciel", "aliases": ["réglages", "options"], "definition": "Le menu où l'on règle le fonctionnement d'un appareil ou d'une appli : son, confidentialité, notifications, etc.", "example": "Comme le tableau de bord d'une voiture : c'est là qu'on ajuste les réglages selon ses préférences." },
++    { "slug": "sauvegarde", "term": "Sauvegarde (backup)", "category": "logiciel", "aliases": ["backup", "copie de secours"], "definition": "Une copie de vos fichiers, gardée à part, pour ne rien perdre en cas de panne, de perte ou de piratage.", "example": "Comme une photocopie de vos papiers importants rangée ailleurs : si l'original disparaît, vous avez un double." },
++    { "slug": "logiciel-libre", "term": "Logiciel libre / open source", "category": "logiciel", "aliases": ["open source", "libre"], "definition": "Un logiciel dont la recette est ouverte et partagée : chacun peut l'utiliser, l'étudier et l'améliorer, souvent gratuitement.", "example": "Comme une recette de cuisine publiée librement : tout le monde peut la refaire, la goûter et proposer des variantes." },
++    { "slug": "donnee-personnelle", "term": "Donnée personnelle", "category": "donnees", "aliases": ["données personnelles"], "definition": "Toute information qui permet de vous reconnaître : nom, adresse, e-mail, photo, numéro, localisation…", "example": "Comme les pièces de votre portefeuille (carte d'identité, photo, adresse) : autant d'éléments qui disent qui vous êtes." },
++    { "slug": "rgpd", "term": "RGPD", "category": "donnees", "definition": "La loi européenne qui protège vos données personnelles et vous donne des droits : savoir, corriger, faire effacer ce qu'on a sur vous.", "example": "Comme un règlement de copropriété pour vos données : il fixe ce que les entreprises ont le droit de faire ou non avec." },
++    { "slug": "cnil", "term": "CNIL", "category": "donnees", "definition": "L'autorité française qui veille au respect de votre vie privée et de vos données. On peut la saisir gratuitement en cas de problème.", "example": "Comme un gardien officiel de votre vie privée, à qui vous pouvez vous plaindre si quelqu'un abuse de vos données." },
++    { "slug": "cookie", "term": "Cookie", "category": "donnees", "aliases": ["traceur"], "definition": "Un petit fichier qu'un site dépose dans votre navigateur pour se souvenir de vous. Certains sont utiles, d'autres servent à vous pister pour la publicité ; vous pouvez les refuser.", "example": "Comme le bracelet d'un festival : il se souvient que vous êtes déjà passé… mais certains servent surtout à suivre vos déplacements." },
++    { "slug": "empreinte-numerique", "term": "Empreinte numérique", "category": "donnees", "aliases": ["identité numérique", "traces"], "definition": "L'ensemble des traces que vous laissez en ligne : publications, recherches, achats, commentaires. Elles peuvent durer longtemps.", "example": "Comme des traces de pas dans le sable : elles racontent où vous êtes passé, et certaines mettent du temps à s'effacer." },
++    { "slug": "geolocalisation", "term": "Géolocalisation", "category": "donnees", "aliases": ["localisation", "GPS"], "definition": "La capacité d'un appareil ou d'une appli à connaître l'endroit où vous vous trouvez. Utile pour un GPS, mais à activer seulement quand c'est nécessaire.", "example": "Comme un petit drapeau planté sur une carte à votre position : pratique pour s'orienter, indiscret si on le laisse tout le temps." },
++    { "slug": "metadonnees", "term": "Métadonnées", "category": "donnees", "definition": "Des informations cachées attachées à un fichier : la date, le lieu et l'heure d'une photo, par exemple.", "example": "Comme l'étiquette au dos d'une photo papier où l'on aurait noté « été 2023, à la mer » : des infos en plus de l'image elle-même." },
++    { "slug": "chiffrement", "term": "Chiffrement", "category": "donnees", "aliases": ["cryptage", "chiffré"], "definition": "Le fait de rendre une information illisible pour quiconque n'a pas la « clé », afin de la protéger pendant son transport ou son stockage.", "example": "Comme écrire un message dans un langage secret : seuls vous et le destinataire possédez le décodeur." },
++    { "slug": "consentement", "term": "Consentement", "category": "donnees", "definition": "Votre accord, donné librement et clairement, pour qu'un service utilise vos données. Vous pouvez le refuser ou le retirer.", "example": "Comme donner (ou non) la permission à quelqu'un d'entrer chez vous : c'est vous qui décidez, et vous pouvez changer d'avis." },
++    { "slug": "publicite-ciblee", "term": "Publicité ciblée (profilage)", "category": "donnees", "aliases": ["profilage", "ciblage"], "definition": "Des publicités choisies pour vous à partir de ce que l'on sait de vos habitudes et de vos centres d'intérêt.", "example": "Comme un vendeur qui aurait observé tous vos achats passés pour ne vous proposer que ce qui pourrait vous tenter." },
++    { "slug": "compte-utilisateur", "term": "Compte (utilisateur)", "category": "donnees", "aliases": ["compte", "identifiants"], "definition": "Votre espace personnel sur un service, protégé par un identifiant et un mot de passe, où l'on retrouve vos informations.", "example": "Comme un casier personnel fermé à clé : seul vous y avez accès avec la bonne clé (votre mot de passe)." },
++    { "slug": "mot-de-passe", "term": "Mot de passe", "category": "securite", "definition": "Le code secret qui protège l'accès à un compte. Il doit être long, unique pour chaque service, et gardé secret.", "example": "Comme la clé de votre maison : on en a une différente par serrure, et on ne la laisse pas traîner." },
++    { "slug": "phrase-de-passe", "term": "Phrase de passe", "category": "securite", "definition": "Un mot de passe formé de plusieurs mots assemblés : long, donc très solide, et pourtant facile à retenir.", "example": "Comme inventer une petite phrase rigolote (« Cheval-Bleu-Tomate-42 ») : difficile à deviner, simple à mémoriser." },
++    { "slug": "double-authentification", "term": "Double authentification (2FA)", "category": "securite", "aliases": ["2FA", "validation en deux étapes"], "definition": "Une sécurité qui demande une deuxième preuve en plus du mot de passe (un code reçu, une appli). Même volé, le mot de passe ne suffit plus.", "example": "Comme une porte avec deux serrures différentes : il faut les deux clés pour entrer." },
++    { "slug": "gestionnaire-mots-de-passe", "term": "Gestionnaire de mots de passe", "category": "securite", "definition": "Un coffre-fort numérique qui crée et retient à votre place un mot de passe unique et solide pour chaque compte.", "example": "Comme un trousseau de clés sécurisé : vous ne retenez qu'une seule clé maîtresse, il garde toutes les autres." },
++    { "slug": "hameconnage", "term": "Hameçonnage (phishing)", "category": "securite", "aliases": ["phishing", "fishing"], "definition": "Une arnaque par message (mail, SMS) qui imite un organisme de confiance pour vous pousser à donner vos informations ou à cliquer sur un lien piégé.", "example": "Comme un pêcheur qui lance un appât appétissant en espérant que vous mordiez à l'hameçon." },
++    { "slug": "smishing-vishing", "term": "Smishing / vishing", "category": "securite", "definition": "De l'hameçonnage par SMS (smishing) ou par appel téléphonique (vishing), comme le faux conseiller bancaire qui réclame un code.", "example": "Comme un démarcheur malhonnête qui vous appelle ou vous écrit en se faisant passer pour votre banque." },
++    { "slug": "virus", "term": "Virus / logiciel malveillant", "category": "securite", "aliases": ["malware", "maliciel"], "definition": "Un programme nuisible qui s'installe à votre insu pour abîmer l'appareil, voler des informations ou l'espionner.", "example": "Comme un microbe : il s'introduit discrètement et rend la machine « malade ». Les mises à jour et la prudence sont le meilleur vaccin." },
++    { "slug": "rancongiciel", "term": "Rançongiciel (ransomware)", "category": "securite", "aliases": ["ransomware"], "definition": "Un virus qui verrouille vos fichiers et réclame une rançon pour vous les rendre. La meilleure parade : des sauvegardes régulières.", "example": "Comme un cambrioleur qui mettrait un cadenas sur votre armoire et exigerait de l'argent pour vous donner la clé." },
++    { "slug": "spam", "term": "Spam (pourriel)", "category": "securite", "aliases": ["pourriel", "courrier indésirable"], "definition": "Les messages non sollicités, souvent publicitaires ou douteux, qui encombrent votre boîte mail.", "example": "Comme les prospectus qui s'entassent dans votre boîte aux lettres sans que vous les ayez demandés." },
++    { "slug": "pare-feu", "term": "Pare-feu (firewall)", "category": "securite", "aliases": ["firewall"], "definition": "Une protection qui filtre ce qui entre et sort de votre appareil ou de votre réseau, pour bloquer les intrusions.", "example": "Comme un videur à l'entrée d'une soirée : il laisse passer les invités et refoule les indésirables." },
++    { "slug": "antivirus", "term": "Antivirus", "category": "securite", "definition": "Un logiciel qui détecte et neutralise les programmes malveillants. À garder à jour pour rester efficace.", "example": "Comme un système immunitaire : il surveille, repère les microbes et les élimine avant qu'ils ne fassent des dégâts." },
++    { "slug": "pirate", "term": "Pirate (hacker)", "category": "securite", "aliases": ["hacker", "cybercriminel"], "definition": "Une personne qui cherche à s'introduire dans des systèmes. Certains agissent pour nuire ou voler, d'autres pour aider à corriger les failles.", "example": "Comme un cambrioleur testant les serrures… mais il existe aussi des « serruriers » qui cherchent les failles pour mieux les réparer." },
++    { "slug": "fuite-de-donnees", "term": "Fuite de données", "category": "securite", "definition": "Quand les informations détenues par un service (vos identifiants, par exemple) se retrouvent exposées ou volées à la suite d'un piratage.", "example": "Comme un coffre d'entreprise forcé : les papiers qui s'y trouvaient, dont les vôtres, se retrouvent dans la nature." },
++    { "slug": "vpn", "term": "VPN", "category": "securite", "definition": "Un service qui crée un tunnel privé et chiffré pour votre connexion, utile notamment sur les réseaux Wi-Fi publics.", "example": "Comme un passage souterrain privé : au lieu de marcher à la vue de tous, vous circulez à l'abri des regards." },
++    { "slug": "reseau-social", "term": "Réseau social", "category": "reseaux", "aliases": ["réseaux sociaux"], "definition": "Un service en ligne pour partager des messages, des photos ou des vidéos, et rester en lien avec d'autres personnes.", "example": "Comme une grande place de village où l'on discute, montre des photos et prend des nouvelles… mais à l'échelle du monde entier." },
++    { "slug": "email", "term": "E-mail (courriel)", "category": "reseaux", "aliases": ["courriel", "mail", "courrier électronique"], "definition": "Un courrier envoyé et reçu par Internet, à une adresse en forme de prenom@exemple.fr.", "example": "Comme une lettre postale, mais qui arrive en quelques secondes et ne coûte pas de timbre." },
++    { "slug": "messagerie-instantanee", "term": "Messagerie instantanée", "category": "reseaux", "aliases": ["chat", "SMS", "WhatsApp", "Messenger"], "definition": "Un service pour échanger des messages en direct, souvent courts, parfois avec photos et appels (SMS, WhatsApp, Messenger…).", "example": "Comme une conversation à voix haute, mais par écrit : on s'écrit en allers-retours, presque en temps réel." },
++    { "slug": "publication", "term": "Publication (post)", "category": "reseaux", "aliases": ["post", "poster"], "definition": "Un contenu (texte, photo, vidéo) que vous mettez en ligne sur un réseau social pour le partager.", "example": "Comme afficher un mot ou une photo sur un panneau public : selon vos réglages, quelques personnes ou beaucoup peuvent le voir." },
++    { "slug": "fil-actualite", "term": "Fil d'actualité", "category": "reseaux", "aliases": ["feed", "fil"], "definition": "La succession de publications qui défile quand on ouvre un réseau social. Son ordre est choisi par un algorithme, pas par le hasard.", "example": "Comme une vitrine sans fin qui se réarrange pour vous : on y reste facilement plus longtemps que prévu." },
++    { "slug": "algorithme-recommandation", "term": "Algorithme de recommandation", "category": "reseaux", "aliases": ["algorithme"], "definition": "Le programme qui décide quels contenus vous montrer en priorité, selon ce qui risque de vous faire réagir et rester.", "example": "Comme un serveur qui ne vous ressert que les plats que vous avez aimés : agréable, mais on finit par ne plus rien goûter d'autre." },
++    { "slug": "like", "term": "Like (j'aime)", "category": "reseaux", "aliases": ["j'aime", "mention j'aime"], "definition": "Un petit bouton (souvent un cœur ou un pouce) pour montrer qu'on apprécie une publication.", "example": "Comme un hochement de tête approbateur : un signe rapide pour dire « j'aime bien »." },
++    { "slug": "partage", "term": "Partage / repartage", "category": "reseaux", "aliases": ["partager", "repost"], "definition": "Le fait de rediffuser à vos contacts un contenu publié par quelqu'un d'autre. À faire avec prudence : on aide à propager, vrai ou faux.", "example": "Comme faire passer une rumeur de bouche à oreille : avant de la répéter, mieux vaut s'assurer qu'elle est vraie." },
++    { "slug": "abonne", "term": "Abonné (follower)", "category": "reseaux", "aliases": ["follower", "suiveur"], "definition": "Une personne qui choisit de suivre vos publications pour les voir apparaître dans son fil.", "example": "Comme les lecteurs fidèles d'un magazine : ils reçoivent vos nouveautés sans avoir à les chercher." },
++    { "slug": "influenceur", "term": "Influenceur", "category": "reseaux", "definition": "Une personne suivie par beaucoup de monde sur les réseaux, qui partage des contenus et parfois des produits. La publicité doit être signalée.", "example": "Comme une vitrine vivante : quand elle vante un produit en échange d'argent, la loi l'oblige à l'indiquer." },
++    { "slug": "hashtag", "term": "Hashtag (mot-dièse)", "category": "reseaux", "aliases": ["mot-dièse", "#"], "definition": "Un mot-clé précédé du signe # qui regroupe toutes les publications sur un même sujet.", "example": "Comme une étiquette de classement : en cliquant dessus, on retrouve tout ce qui parle du même thème." },
++    { "slug": "emoji", "term": "Emoji", "category": "reseaux", "aliases": ["émoticône", "smiley"], "definition": "Un petit dessin (visage, objet, symbole) ajouté à un message pour exprimer une émotion ou une idée.", "example": "Comme un sourire ou un clin d'œil dans une conversation : ça donne le ton et évite les malentendus. 🙂" },
++    { "slug": "troll", "term": "Troll", "category": "reseaux", "definition": "Une personne qui publie des messages provocateurs exprès, pour faire réagir, énerver ou semer la zizanie.", "example": "Comme quelqu'un qui jette une allumette pour mettre le feu à la discussion : le mieux est souvent de ne pas alimenter." },
++    { "slug": "cyberharcelement", "term": "Cyberharcèlement", "category": "reseaux", "definition": "Des attaques répétées contre une personne en ligne (moqueries, menaces, rumeurs). C'est puni par la loi ; il faut soutenir la victime et signaler.", "example": "Comme du harcèlement dans la cour d'école, mais qui suit la victime jusque chez elle via son écran. En France : le 3018." },
++    { "slug": "moderation", "term": "Modération", "category": "reseaux", "definition": "Le contrôle des contenus publiés sur un service pour retirer ce qui est interdit ou dangereux. On peut « signaler » un contenu aux modérateurs.", "example": "Comme des surveillants dans un lieu public : ils interviennent quand quelque chose dérape, surtout si on les prévient." },
++    { "slug": "visioconference", "term": "Visioconférence", "category": "reseaux", "aliases": ["visio", "appel vidéo"], "definition": "Une réunion ou une discussion à distance en se voyant et en s'entendant par la caméra et le micro.", "example": "Comme se retrouver autour d'une table… sauf que chacun reste chez soi et se voit par l'écran." },
++    { "slug": "intelligence-artificielle", "term": "Intelligence artificielle (IA)", "category": "ia", "aliases": ["IA"], "definition": "Des programmes capables de réaliser des tâches qui semblaient réservées aux humains : reconnaître une image, traduire, rédiger, recommander.", "example": "Comme un apprenti très rapide qui a beaucoup observé : il imite ce qu'il a vu, mais ne « comprend » pas comme nous." },
++    { "slug": "ia-generative", "term": "IA générative", "category": "ia", "definition": "Une IA qui crée du contenu nouveau (texte, image, voix) à votre demande. Elle produit du plausible, pas toujours du vrai.", "example": "Comme un conteur très doué : il improvise une histoire crédible, mais peut inventer des détails au passage." },
++    { "slug": "chatbot", "term": "Agent conversationnel (chatbot)", "category": "ia", "aliases": ["chatbot", "assistant", "robot conversationnel"], "definition": "Un programme avec lequel on dialogue en langage courant, qui répond à vos questions par écrit ou à l'oral.", "example": "Comme discuter avec un assistant infatigable… qu'il faut toutefois vérifier, car il se trompe parfois avec aplomb." },
++    { "slug": "prompt", "term": "Prompt (consigne)", "category": "ia", "aliases": ["consigne", "requête"], "definition": "Le texte que vous écrivez à une IA pour lui demander quelque chose. Plus il est clair et précis, meilleure est la réponse.", "example": "Comme la commande passée à un cuisinier : « une salade, sans oignon, pour deux » donne un bien meilleur résultat que « à manger »." },
++    { "slug": "donnee-entrainement", "term": "Données d'entraînement", "category": "ia", "definition": "Les immenses quantités de textes, d'images ou de sons à partir desquels une IA a appris. Elle ne « sait » que ce qu'on lui a montré.", "example": "Comme les livres lus par un élève : sa culture dépend de ce qu'il a étudié… et de ses éventuelles lacunes." },
++    { "slug": "hallucination-ia", "term": "Hallucination (IA)", "category": "ia", "definition": "Quand une IA invente une information fausse mais présentée avec assurance (une fausse date, une fausse source). D'où l'importance de vérifier.", "example": "Comme quelqu'un qui répond avec aplomb pour ne pas avouer qu'il ne sait pas : ça paraît sûr, mais c'est faux." },
++    { "slug": "deepfake", "term": "Deepfake", "category": "ia", "aliases": ["hypertrucage"], "definition": "Une vidéo ou un son truqué par IA pour faire dire ou faire à quelqu'un ce qu'il n'a jamais dit ni fait. Très réaliste et trompeur.", "example": "Comme un imitateur parfait du visage et de la voix : à l'écran, on jurerait que c'est la vraie personne." },
++    { "slug": "biais-algorithmique", "term": "Biais algorithmique", "category": "ia", "definition": "Quand une IA reproduit (voire amplifie) des préjugés présents dans les données qui l'ont entraînée.", "example": "Comme un perroquet qui répète les travers de ceux qui l'ont élevé, sans s'en rendre compte." },
++    { "slug": "reconnaissance", "term": "Reconnaissance faciale / vocale", "category": "ia", "definition": "La capacité d'un système à identifier un visage ou une voix. Pratique pour déverrouiller un téléphone, sensible pour la vie privée.", "example": "Comme un portier qui reconnaît les visages : commode quand c'est vous, inquiétant si n'importe qui peut s'en servir." },
++    { "slug": "numerique", "term": "Numérique", "category": "usages", "aliases": ["digital"], "definition": "Tout ce qui touche aux ordinateurs, téléphones, Internet et au traitement de l'information par les machines.", "example": "Comme on dirait « le monde de l'écrit » pour tout ce qui concerne les livres : « le numérique » désigne tout l'univers des écrans et des données." },
++    { "slug": "dematerialisation", "term": "Dématérialisation", "category": "usages", "definition": "Le passage du papier au numérique : faire ses démarches, recevoir ses factures ou ses billets en ligne plutôt qu'en version imprimée.", "example": "Comme remplacer une armoire de classeurs par un dossier rangé dans l'ordinateur : moins de papier, tout au même endroit." },
++    { "slug": "fracture-numerique", "term": "Fracture numérique", "category": "usages", "definition": "Les inégalités entre celles et ceux qui accèdent et maîtrisent le numérique, et celles et ceux qui en sont éloignés.", "example": "Comme un fossé : d'un côté ceux qui passent facilement au numérique, de l'autre ceux qu'on risque de laisser sur la rive." },
++    { "slug": "illectronisme", "term": "Illectronisme", "category": "usages", "definition": "La difficulté à utiliser les outils numériques du quotidien, faute d'habitude, d'équipement ou d'accompagnement. C'est très répandu et ça se travaille.", "example": "Comme une langue qu'on n'a pas appris à parler : ce n'est pas une tare, juste un apprentissage à faire, à tout âge." },
++    { "slug": "inclusion-numerique", "term": "Inclusion numérique", "category": "usages", "definition": "L'ensemble des actions pour aider chacun à utiliser le numérique en autonomie (ateliers, conseillers, lieux d'accompagnement).", "example": "Comme des cours du soir et des guides bienveillants pour que personne ne reste au bord du chemin numérique." },
++    { "slug": "sobriete-numerique", "term": "Sobriété numérique", "category": "usages", "definition": "Limiter l'impact écologique du numérique par des gestes simples : garder ses appareils plus longtemps, alléger ses usages.", "example": "Comme éviter le gaspillage à la maison : on garde, on répare, on n'achète pas plus que nécessaire." },
++    { "slug": "desinformation", "term": "Désinformation (infox)", "category": "usages", "aliases": ["infox", "fake news", "fausse information"], "definition": "De fausses informations diffusées comme si elles étaient vraies, pour tromper, manipuler ou faire du clic.", "example": "Comme une fausse rumeur habillée en information sérieuse : avant de la croire ou de la partager, on vérifie." },
++    { "slug": "esprit-critique", "term": "Esprit critique", "category": "usages", "definition": "L'habitude de prendre du recul face à une information : se demander d'où elle vient, la recouper, douter avant de croire.", "example": "Comme un détective qui ne se fie pas à la première apparence et cherche des preuves avant de conclure." },
++    { "slug": "droit-image", "term": "Droit à l'image", "category": "usages", "definition": "Le droit de chacun à contrôler la diffusion de sa photo. On demande l'accord d'une personne avant de la publier.", "example": "Comme demander la permission avant d'afficher la photo de quelqu'un sur un panneau public : c'est une question de respect et de loi." },
++    { "slug": "droit-oubli", "term": "Droit à l'oubli", "category": "usages", "definition": "La possibilité de demander la suppression d'informations vous concernant en ligne, sous certaines conditions.", "example": "Comme demander à effacer une vieille trace de pas qui n'a plus lieu d'être visible." },
++    { "slug": "franceconnect", "term": "FranceConnect / e-administration", "category": "usages", "aliases": ["e-administration", "démarches en ligne"], "definition": "Le service qui permet de s'identifier sur de nombreux sites publics (impôts, santé…) avec un compte déjà existant, en toute sécurité.", "example": "Comme un passe unique pour entrer dans plusieurs administrations sans refaire une carte à chaque fois." },
++    { "slug": "e-commerce", "term": "E-commerce (achat en ligne)", "category": "usages", "aliases": ["achat en ligne", "boutique en ligne"], "definition": "Acheter et vendre des produits ou services sur Internet. Prudence sur les sites inconnus aux prix trop beaux.", "example": "Comme faire ses courses à distance : pratique, mais on vérifie le sérieux du « magasin » avant de sortir sa carte." },
++    { "slug": "octet", "term": "Octet, Mo, Go", "category": "usages", "aliases": ["mégaoctet", "gigaoctet", "taille de fichier"], "definition": "Les unités qui mesurent la « taille » des fichiers et l'espace de stockage. Un Go (gigaoctet) vaut environ mille Mo (mégaoctets).", "example": "Comme les grammes et les kilos pour peser : une photo « pèse » quelques Mo, un film plusieurs Go." },
++    { "slug": "programmation", "term": "Code / programmation", "category": "usages", "aliases": ["coder", "développement"], "definition": "L'art d'écrire les instructions qu'un ordinateur va suivre. C'est ainsi que sont fabriqués les logiciels et les applis.", "example": "Comme rédiger une recette très précise, étape par étape, que la machine exécute à la lettre sans rien deviner." },
++    { "slug": "teletravail", "term": "Télétravail", "category": "usages", "definition": "Travailler à distance, depuis chez soi ou ailleurs, en restant relié à son employeur grâce aux outils numériques.", "example": "Comme rapporter son bureau à la maison : le travail se fait via l'écran, la visio et les fichiers partagés." }
++  ]
++}
+diff --git a/public/admin/admin.js b/public/admin/admin.js
+index 26f9629..7bac089 100644
+--- a/public/admin/admin.js
++++ b/public/admin/admin.js
+@@ -8,6 +8,7 @@ import * as activities from './activities.js';
+ import * as lessons from './lessons.js';
+ import * as parcours from './parcours.js';
+ import * as themes from './themes.js';
++import * as glossary from './glossary.js';
+ import * as io from './io.js';
+ 
+ const KEY_STORE = 'portail.adminKey';
+@@ -16,6 +17,7 @@ const TABS = [
+   { id: 'activities', label: '🎮 Activités', mod: activities },
+   { id: 'lessons', label: '📚 Leçons & tutos', mod: lessons },
+   { id: 'parcours', label: '🛤️ Parcours', mod: parcours },
++  { id: 'glossary', label: '📖 Glossaire', mod: glossary },
+   { id: 'themes', label: '🎨 Thèmes', mod: themes },
+   { id: 'io', label: '🔁 Import / Export', mod: io },
+ ];
+diff --git a/public/admin/glossary.js b/public/admin/glossary.js
+new file mode 100644
+index 0000000..f393297
+--- /dev/null
++++ b/public/admin/glossary.js
+@@ -0,0 +1,105 @@
++// Onglet « Glossaire » : liste des termes + éditeur (terme, catégorie,
++// définition, comparaison imagée, synonymes).
++
++import { el, clear, toast } from '/js/ui.js';
++import { adminFetch, field, bindInput, bindTextarea, bindSelect, confirmDelete } from './core.js';
++
++let host;
++let categories = [];
++
++export function render() { host = el('div'); showList(); return host; }
++
++function catOptions() {
++  return [{ value: '', label: '— Aucune catégorie —' }]
++    .concat(categories.map((c) => ({ value: c.id, label: `${c.icon || ''} ${c.label}`.trim() })));
++}
++function catLabel(id) {
++  const c = categories.find((x) => x.id === id);
++  return c ? `${c.icon || ''} ${c.label}`.trim() : '—';
++}
++
++async function showList() {
++  clear(host);
++  host.append(el('p', { class: 'empty-state' }, 'Chargement…'));
++  let data;
++  try { data = await adminFetch('GET', '/api/admin/glossary'); }
++  catch (e) { clear(host); host.append(el('p', { class: 'empty-state' }, 'Erreur : ' + e.message)); return; }
++  categories = data.categories || [];
++  const terms = data.terms || [];
++
++  clear(host);
++  host.append(el('div', { class: 'stack' }, [
++    el('div', { class: 'admin-toolbar' }, [
++      el('h2', { style: { margin: 0, flex: 1 } }, `Glossaire (${terms.length} terme${terms.length > 1 ? 's' : ''})`),
++      el('button', { class: 'btn', onclick: () => edit(empty(), true) }, '＋ Ajouter un terme'),
++    ]),
++    terms.length
++      ? el('div', { class: 'table-wrap' }, el('table', { class: 'data' }, [
++          el('thead', {}, el('tr', {}, ['Terme', 'Catégorie', 'Définition', 'Actions'].map((h) => el('th', {}, h)))),
++          el('tbody', {}, terms.map((t) => el('tr', {}, [
++            el('td', {}, el('strong', {}, t.term)),
++            el('td', {}, catLabel(t.category)),
++            el('td', {}, el('span', { class: 'muted' }, truncate(t.definition, 90))),
++            el('td', {}, el('div', { style: { display: 'flex', gap: '0.3rem' } }, [
++              el('button', { class: 'btn ghost', onclick: () => startEdit(t.slug) }, '✏️ Éditer'),
++              el('button', { class: 'btn ghost danger', onclick: () => remove(t) }, '🗑️'),
++            ])),
++          ]))),
++        ]))
++      : el('p', { class: 'empty-state' }, 'Aucun terme. Ajoutez-en un !'),
++  ]));
++}
++
++function truncate(s, n) { s = s || ''; return s.length > n ? s.slice(0, n - 1) + '…' : s; }
++function empty() { return { term: '', category: '', definition: '', example: '', aliasesText: '' }; }
++
++async function startEdit(slug) {
++  try {
++    const t = await adminFetch('GET', '/api/admin/glossary');
++    const term = (t.terms || []).find((x) => x.slug === slug);
++    if (!term) return toast('Terme introuvable');
++    edit({ ...term, aliasesText: (term.aliases || []).join(', ') }, false);
++  } catch (e) { toast(e.message); }
++}
++
++async function remove(t) {
++  if (!confirmDelete(`le terme « ${t.term} »`)) return;
++  try { await adminFetch('DELETE', `/api/admin/glossary/${encodeURIComponent(t.slug)}`); toast('Terme supprimé'); showList(); }
++  catch (e) { toast(e.message); }
++}
++
++function edit(t, isNew) {
++  clear(host);
++  host.append(el('div', { class: 'stack' }, [
++    el('button', { class: 'back-link', onclick: () => { if (confirm('Quitter sans enregistrer ?')) showList(); } }, '← Liste'),
++    el('h2', {}, isNew ? 'Nouveau terme' : `Éditer « ${t.term} »`),
++    el('div', { class: 'row-2' }, [
++      field('Terme *', bindInput(t, 'term', { placeholder: 'Ex. Cookie' })),
++      field('Catégorie', bindSelect(t, 'category', catOptions())),
++    ]),
++    field('Définition * (simple, pour débutants)', bindTextarea(t, 'definition', { rows: 3, placeholder: 'Explique le terme en une ou deux phrases claires, sans jargon.' })),
++    field('Comparaison imagée 💡', bindTextarea(t, 'example', { rows: 2, placeholder: 'Une image du quotidien : « Comme… »' }),
++      'Exemple parlant, sous forme de comparaison, pour rassurer et faire comprendre.'),
++    field('Synonymes / autres noms', bindInput(t, 'aliasesText', { placeholder: 'Séparés par des virgules : appli, app' }),
++      'Servent aussi à retrouver le terme via la recherche.'),
++    el('div', { class: 'admin-toolbar', style: { marginTop: '1rem' } }, [
++      el('button', { class: 'btn lg', onclick: () => save(t, isNew) }, '💾 Enregistrer'),
++      el('button', { class: 'btn secondary', onclick: showList }, 'Annuler'),
++    ]),
++  ]));
++}
++
++async function save(t, isNew) {
++  if (!t.term || !t.term.trim()) { toast('Le terme est obligatoire'); return; }
++  if (!t.definition || !t.definition.trim()) { toast('La définition est obligatoire'); return; }
++  const payload = {
++    term: t.term, category: t.category || null, definition: t.definition,
++    example: t.example || null,
++    aliases: (t.aliasesText || '').split(',').map((a) => a.trim()).filter(Boolean),
++  };
++  try {
++    if (isNew) await adminFetch('POST', '/api/admin/glossary', payload);
++    else await adminFetch('PUT', `/api/admin/glossary/${encodeURIComponent(t.slug)}`, payload);
++    toast('Terme enregistré ✅'); showList();
++  } catch (e) { toast('Erreur : ' + e.message); }
++}
+diff --git a/public/css/styles.css b/public/css/styles.css
+index 6a5353f..6304463 100644
+--- a/public/css/styles.css
++++ b/public/css/styles.css
+@@ -715,3 +715,59 @@ table.data tbody tr:hover { background: var(--surface-2); }
+   .brand-text small { display: none; }
+   .question-text { font-size: 1.1rem; }
+ }
++
++/* =========================================================================
++   Glossaire
++   ========================================================================= */
++
++.glossary-callout {
++  display: flex; align-items: center; gap: 0.8rem;
++  padding: 0.8rem 1rem; border: 1px solid var(--border); border-left: 4px solid var(--primary);
++  border-radius: var(--radius-sm); background: var(--primary-soft);
++  color: var(--text); text-decoration: none;
++}
++.glossary-callout:hover { box-shadow: var(--shadow-sm); }
++.glossary-callout .gc-icon { font-size: 1.6rem; }
++.glossary-callout .gc-text { flex: 1; line-height: 1.35; }
++.glossary-callout .gc-go { font-size: 1.3rem; color: var(--primary); }
++
++.glossary-search { display: flex; align-items: center; gap: 0.5rem;
++  border: 2px solid var(--border); border-radius: 999px; padding: 0.4rem 1rem; background: var(--surface); }
++.glossary-search:focus-within { border-color: var(--primary); }
++.glossary-search .gs-icon { font-size: 1.1rem; }
++.glossary-search input { flex: 1; border: none; outline: none; font: inherit; background: transparent; padding: 0.4rem 0; color: var(--text); }
++
++.glossary-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
++.gtoggle-group { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; background: var(--surface-2); }
++.gtoggle { border: none; background: transparent; cursor: pointer; font: inherit; font-weight: 700;
++  padding: 0.45rem 1rem; color: var(--text-soft); }
++.gtoggle.active { background: var(--primary); color: #fff; }
++.glossary-count { font-weight: 600; }
++
++.glossary-alpha { display: flex; flex-wrap: wrap; gap: 0.3rem; }
++.galpha-link { border: 1px solid var(--border); background: var(--surface); cursor: pointer; font: inherit; font-weight: 700;
++  width: 2rem; height: 2rem; border-radius: var(--radius-sm); color: var(--primary); }
++.galpha-link:hover { background: var(--primary-soft); }
++
++.glossary-letter { position: sticky; top: 0; background: var(--surface);
++  scroll-margin-top: 5rem; margin: 1.4rem 0 0.6rem; padding: 0.2rem 0;
++  font-size: 1.4rem; color: var(--primary); border-bottom: 2px solid var(--border); }
++.glossary-letter.glossary-cat { color: var(--cat, var(--primary)); border-bottom-color: var(--cat, var(--border)); font-size: 1.2rem; }
++
++.glossary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 0.9rem; }
++.glossary-term { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem 1.1rem;
++  background: var(--surface); box-shadow: var(--shadow-sm); }
++.gt-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.4rem; }
++.gt-head h3 { margin: 0; font-size: 1.1rem; }
++.gt-cat { flex: none; font-size: 0.72rem; font-weight: 700; white-space: nowrap;
++  padding: 0.15rem 0.55rem; border-radius: 999px;
++  color: var(--cat, var(--text-soft)); background: color-mix(in srgb, var(--cat, #64748b) 12%, transparent); }
++.gt-def { margin: 0.2rem 0 0; color: var(--text); }
++.gt-ex { margin: 0.6rem 0 0; padding: 0.5rem 0.7rem; border-radius: var(--radius-sm);
++  background: var(--surface-2); color: var(--text-soft); font-style: italic; }
++.gt-alias { margin: 0.5rem 0 0; font-size: 0.85rem; }
++
++@media (max-width: 560px) {
++  .glossary-grid { grid-template-columns: 1fr; }
++  .gt-head { flex-direction: column; }
++}
+diff --git a/public/index.html b/public/index.html
+index 9fff191..2f51be6 100644
+--- a/public/index.html
++++ b/public/index.html
+@@ -22,6 +22,7 @@
+     </a>
+     <nav class="site-nav" aria-label="Navigation principale">
+       <a href="#/" class="nav-link" data-nav="home">Activités</a>
++      <a href="#/glossaire" class="nav-link" data-nav="glossaire">Glossaire</a>
+       <a href="#/profil" class="nav-link" data-nav="profil">Mon profil</a>
+       <button id="identity-chip" class="identity-chip" type="button" hidden></button>
+     </nav>
+diff --git a/public/js/api.js b/public/js/api.js
+index 9d20f73..30052a8 100644
+--- a/public/js/api.js
++++ b/public/js/api.js
+@@ -23,6 +23,7 @@ export const api = {
+   getActivity: (slug) => request('GET', `/api/activities/${encodeURIComponent(slug)}`),
+   getLesson: (slug) => request('GET', `/api/lessons/${encodeURIComponent(slug)}`),
+   getParcours: (slug) => request('GET', `/api/parcours/${encodeURIComponent(slug)}`),
++  getGlossary: () => request('GET', '/api/glossary'),
+   createLearner: (theme) => request('POST', '/api/learners', { theme }),
+   resumeLearner: (code) => request('GET', `/api/learners/${encodeURIComponent(code)}`),
+   sendEvent: (payload) => request('POST', '/api/events', payload),
+diff --git a/public/js/app.js b/public/js/app.js
+index 67dd444..1e5967d 100644
+--- a/public/js/app.js
++++ b/public/js/app.js
+@@ -3,7 +3,7 @@
+ 
+ import { api } from './api.js';
+ import { getStoredCode, setStoredCode, clearStoredCode } from './identity.js';
+-import { el, mount, toast, confetti } from './ui.js';
++import { el, clear, mount, toast, confetti, normalizeText } from './ui.js';
+ import * as quiz from './engines/quiz.js';
+ import * as escape from './engines/escape.js';
+ import * as enigma from './engines/enigma.js';
+@@ -111,6 +111,7 @@ function updateIdentityChip() {
+ function currentRoute() {
+   const hash = location.hash.replace(/^#/, '') || '/';
+   const parts = hash.split('/').filter(Boolean);
++  if (parts[0] === 'glossaire') return { name: 'glossaire' };
+   if (parts[0] === 'profil') return { name: 'profil' };
+   if (parts[0] === 'activite' && parts[1]) return { name: 'activity', slug: decodeURIComponent(parts[1]) };
+   if (parts[0] === 'lecon' && parts[1]) return { name: 'lesson', slug: decodeURIComponent(parts[1]) };
+@@ -124,8 +125,10 @@ function setActiveNav(name) {
+ 
+ async function render() {
+   app.clearTimer();
+-  if (!app.code) { renderOnboarding(); setActiveNav(null); return; }
+   const route = currentRoute();
++  // Le glossaire est une ressource de référence : accessible même sans code.
++  if (route.name === 'glossaire') { await renderGlossary(); setActiveNav('glossaire'); return; }
++  if (!app.code) { renderOnboarding(); setActiveNav(null); return; }
+   if (route.name === 'profil') { renderProfile(); setActiveNav('profil'); return; }
+   if (route.name === 'activity') { await renderActivity(route.slug); setActiveNav('home'); return; }
+   if (route.name === 'lesson') { await renderLesson(route.slug); setActiveNav('home'); return; }
+@@ -154,6 +157,11 @@ function renderOnboarding() {
+     el('div', { class: 'center muted', style: { margin: '0.6rem 0' } }, '— ou —'),
+     el('button', { class: 'btn secondary', onclick: showResume }, "J'ai déjà un code"),
+     el('div', { id: 'resume-zone' }),
++    el('p', { class: 'center muted', style: { marginTop: '1.4rem' } }, [
++      'Un mot du numérique vous intimide ? ',
++      el('a', { href: '#/glossaire' }, '📖 Feuilletez le glossaire'),
++      ' (sans inscription).',
++    ]),
+   ]));
+ }
+ 
+@@ -250,6 +258,14 @@ function renderHome() {
+   mount(el('div', { class: 'stack' }, [
+     el('h1', {}, 'Choisis ton aventure 🎮'),
+     el('p', { class: 'lead' }, "Parcours, quiz, escape games, défis, simulateurs et leçons pour apprendre en t'amusant."),
++    el('a', { class: 'glossary-callout', href: '#/glossaire' }, [
++      el('span', { class: 'gc-icon', 'aria-hidden': 'true' }, '📖'),
++      el('span', { class: 'gc-text' }, [
++        el('strong', {}, 'Un mot vous échappe ?'),
++        ' Ouvrez le glossaire : tous les termes du numérique expliqués simplement.',
++      ]),
++      el('span', { class: 'gc-go', 'aria-hidden': 'true' }, '→'),
++    ]),
+     filters, ...sections,
+   ]));
+ }
+@@ -496,6 +512,148 @@ async function renderParcours(slug) {
+   ]));
+ }
+ 
++// =====================================================================
++//  Glossaire du numérique
++// =====================================================================
++
++const gloss = { categories: [], terms: [], q: '', mode: 'az', loaded: false };
++
++async function renderGlossary() {
++  app.activeParcours = null;
++  if (!gloss.loaded) {
++    mount(el('p', { class: 'empty-state' }, 'Chargement du glossaire…'));
++    try {
++      const data = await api.getGlossary();
++      gloss.categories = data.categories || [];
++      gloss.terms = data.terms || [];
++      gloss.loaded = true;
++    } catch {
++      mount(el('div', { class: 'stack' }, [
++        el('p', { class: 'empty-state' }, 'Glossaire indisponible pour le moment.'),
++        el('a', { class: 'btn secondary', href: '#/' }, '← Retour'),
++      ]));
++      return;
++    }
++  }
++  paintGlossary();
++}
++
++function catMeta(id) {
++  return gloss.categories.find((c) => c.id === id) || { id, label: 'Autres', icon: '•', color: '#64748b' };
++}
++
++function termMatches(t, q) {
++  if (!q) return true;
++  const hay = normalizeText([t.term, t.definition, t.example, (t.aliases || []).join(' ')].join(' '));
++  return q.split(' ').every((word) => hay.includes(word));
++}
++
++function firstLetter(term) {
++  const n = normalizeText(term).toUpperCase();
++  const c = n.charAt(0);
++  return c >= 'A' && c <= 'Z' ? c : '#';
++}
++
++function glossaryTermCard(t) {
++  const c = catMeta(t.category);
++  return el('article', { class: 'glossary-term', id: 'term-' + t.slug }, [
++    el('div', { class: 'gt-head' }, [
++      el('h3', {}, t.term),
++      el('span', { class: 'gt-cat', style: { '--cat': c.color } }, `${c.icon} ${c.label}`),
++    ]),
++    el('p', { class: 'gt-def' }, t.definition),
++    t.example ? el('p', { class: 'gt-ex' }, [el('span', { class: 'gt-ex-icon', 'aria-hidden': 'true' }, '💡 '), t.example]) : null,
++    (t.aliases && t.aliases.length)
++      ? el('p', { class: 'gt-alias' }, [el('span', { class: 'muted' }, 'Aussi appelé : '), t.aliases.join(', ')])
++      : null,
++  ]);
++}
++
++function paintGlossary() {
++  const input = el('input', {
++    type: 'search', value: gloss.q, placeholder: 'Rechercher un mot (ex. cookie, cloud, RGPD…)',
++    'aria-label': 'Rechercher un terme', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false',
++  });
++  const list = el('div', { class: 'glossary-list' });
++  const alpha = el('div', { class: 'glossary-alpha' });
++  const count = el('span', { class: 'glossary-count muted' });
++
++  function build() {
++    clear(list); clear(alpha);
++    const q = normalizeText(gloss.q);
++    const terms = gloss.terms.filter((t) => termMatches(t, q));
++    count.textContent = `${terms.length} terme${terms.length > 1 ? 's' : ''}`;
++
++    if (!terms.length) {
++      alpha.hidden = true;
++      list.append(el('p', { class: 'empty-state' }, `Aucun terme ne correspond à « ${gloss.q} ».`));
++      return;
++    }
++
++    if (gloss.mode === 'az') {
++      alpha.hidden = false;
++      const groups = new Map();
++      for (const t of terms) {
++        const L = firstLetter(t.term);
++        if (!groups.has(L)) groups.set(L, []);
++        groups.get(L).push(t);
++      }
++      const letters = [...groups.keys()].sort();
++      for (const L of letters) {
++        alpha.append(el('button', {
++          class: 'galpha-link', type: 'button',
++          onclick: () => document.getElementById('glo-' + L)?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
++        }, L));
++      }
++      for (const L of letters) {
++        list.append(el('h2', { class: 'glossary-letter', id: 'glo-' + L }, L));
++        list.append(el('div', { class: 'glossary-grid' }, groups.get(L).map(glossaryTermCard)));
++      }
++    } else {
++      alpha.hidden = true;
++      for (const c of gloss.categories) {
++        const inCat = terms.filter((t) => t.category === c.id);
++        if (!inCat.length) continue;
++        list.append(el('h2', { class: 'glossary-letter glossary-cat', style: { '--cat': c.color } }, `${c.icon} ${c.label}`));
++        list.append(el('div', { class: 'glossary-grid' }, inCat.map(glossaryTermCard)));
++      }
++      const known = new Set(gloss.categories.map((c) => c.id));
++      const others = terms.filter((t) => !known.has(t.category));
++      if (others.length) {
++        list.append(el('h2', { class: 'glossary-letter' }, '• Autres'));
++        list.append(el('div', { class: 'glossary-grid' }, others.map(glossaryTermCard)));
++      }
++    }
++  }
++
++  input.addEventListener('input', () => { gloss.q = input.value; build(); });
++
++  const azBtn = el('button', { class: 'gtoggle', type: 'button', onclick: () => { gloss.mode = 'az'; setMode(); build(); } }, 'A → Z');
++  const catBtn = el('button', { class: 'gtoggle', type: 'button', onclick: () => { gloss.mode = 'cat'; setMode(); build(); } }, 'Par thème');
++  function setMode() {
++    azBtn.classList.toggle('active', gloss.mode === 'az');
++    catBtn.classList.toggle('active', gloss.mode === 'cat');
++    azBtn.setAttribute('aria-pressed', String(gloss.mode === 'az'));
++    catBtn.setAttribute('aria-pressed', String(gloss.mode === 'cat'));
++  }
++  setMode();
++
++  mount(el('div', { class: 'stack glossary' }, [
++    el('h1', {}, '📖 Le glossaire du numérique'),
++    el('p', { class: 'lead' },
++      "Tous les mots du numérique, expliqués simplement et avec des images du quotidien. "
++      + "Pas de jargon : si un terme vous intimide, il est sûrement ici, sans piège."),
++    el('div', { class: 'glossary-search' }, [el('span', { class: 'gs-icon', 'aria-hidden': 'true' }, '🔎'), input]),
++    el('div', { class: 'glossary-toolbar' }, [
++      el('div', { class: 'gtoggle-group', role: 'group', 'aria-label': "Mode d'affichage" }, [azBtn, catBtn]),
++      count,
++    ]),
++    alpha,
++    list,
++  ]));
++  build();
++}
++
+ // =====================================================================
+ //  Profil
+ // =====================================================================
+diff --git a/server/content.js b/server/content.js
+index b0dc93a..d63b648 100644
+--- a/server/content.js
++++ b/server/content.js
+@@ -77,8 +77,33 @@ db.exec(`
+     ref_slug      TEXT NOT NULL
+   );
+   CREATE INDEX IF NOT EXISTS idx_parcours_items ON parcours_items(parcours_slug, position);
++
++  CREATE TABLE IF NOT EXISTS glossary (
++    slug        TEXT PRIMARY KEY,
++    term        TEXT NOT NULL,
++    category    TEXT,
++    definition  TEXT NOT NULL,
++    example     TEXT,
++    aliases     TEXT,
++    sort_order  INTEGER DEFAULT 0,
++    created_at  TEXT NOT NULL,
++    updated_at  TEXT NOT NULL
++  );
+ `);
+ 
++// Catégories du glossaire (présentation : libellé, icône, couleur). Source de
++// vérité, renvoyée par l'API et utilisée par les éditeurs.
++export const GLOSSARY_CATEGORIES = [
++  { id: 'internet', label: 'Internet & le Web', icon: '🌐', color: '#3b82f6' },
++  { id: 'materiel', label: 'Matériel & appareils', icon: '💻', color: '#64748b' },
++  { id: 'logiciel', label: 'Logiciels & applications', icon: '🧩', color: '#8b5cf6' },
++  { id: 'donnees', label: 'Données & vie privée', icon: '🔒', color: '#6366f1' },
++  { id: 'securite', label: 'Sécurité & arnaques', icon: '🛡️', color: '#ef4444' },
++  { id: 'reseaux', label: 'Réseaux sociaux & communication', icon: '💬', color: '#ec4899' },
++  { id: 'ia', label: 'Intelligence artificielle', icon: '🤖', color: '#14b8a6' },
++  { id: 'usages', label: 'Usages & culture numérique', icon: '🧭', color: '#f59e0b' },
++];
++
+ // --- Métadonnées d'activité : colonnes vs contenu -------------------------
+ 
+ const ACTIVITY_META = new Set([
+@@ -169,11 +194,29 @@ function seedParcours() {
+   });
+ }
+ 
++function seedGlossary() {
++  const count = db.prepare('SELECT COUNT(*) AS n FROM glossary').get().n;
++  if (count > 0) return;
++  const path = join(DATA, 'glossary.json');
++  if (!existsSync(path)) return;
++  let data;
++  try { data = JSON.parse(readFileSync(path, 'utf8')); }
++  catch (e) { console.error('[content] glossary.json illisible :', e.message); return; }
++  (data.terms || []).forEach((t, i) => {
++    if (!t.slug || !t.term || !t.definition) return;
++    rawInsertGlossary({
++      slug: t.slug, term: t.term, category: t.category ?? null, definition: t.definition,
++      example: t.example ?? null, aliases: aliasesToStr(t.aliases), sortOrder: i,
++    });
++  });
++}
++
+ export function seedFromFiles() {
+   seedThemes();
+   seedActivities();
+   seedLessons();
+   seedParcours();
++  seedGlossary();
+ }
+ 
+ // --- Insertions bas niveau ------------------------------------------------
+@@ -208,6 +251,25 @@ function rawInsertParcours(p) {
+   ).run(p.slug, p.theme, p.title, p.description, p.icon, p.status, p.sortOrder ?? 0, now, now);
+ }
+ 
++function rawInsertGlossary(g) {
++  const now = nowIso();
++  db.prepare(
++    `INSERT INTO glossary (slug, term, category, definition, example, aliases, sort_order, created_at, updated_at)
++     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
++  ).run(g.slug, g.term, g.category, g.definition, g.example, g.aliases, g.sortOrder ?? 0, now, now);
++}
++
++function aliasesToStr(aliases) {
++  if (Array.isArray(aliases)) return aliases.map((a) => String(a).trim()).filter(Boolean).join(', ') || null;
++  if (typeof aliases === 'string') return aliases.trim() || null;
++  return null;
++}
++
++function strToAliases(s) {
++  if (!s) return [];
++  return String(s).split(',').map((a) => a.trim()).filter(Boolean);
++}
++
+ // =========================================================================
+ //  THÈMES
+ // =========================================================================
+@@ -499,6 +561,79 @@ export function deleteParcours(slug) {
+   db.prepare('DELETE FROM parcours WHERE slug = ?').run(slug);
+ }
+ 
++// =========================================================================
++//  GLOSSAIRE
++// =========================================================================
++
++function rowToTerm(row) {
++  return {
++    slug: row.slug, term: row.term, category: row.category, definition: row.definition,
++    example: row.example, aliases: strToAliases(row.aliases),
++    sortOrder: row.sort_order, createdAt: row.created_at, updatedAt: row.updated_at,
++  };
++}
++
++export function listGlossary() {
++  return db.prepare('SELECT * FROM glossary').all()
++    .map(rowToTerm)
++    .sort((a, b) => a.term.localeCompare(b.term, 'fr', { sensitivity: 'base' }));
++}
++
++// Charge utile publique : termes + métadonnées des catégories.
++export function getGlossaryPayload() {
++  return { categories: GLOSSARY_CATEGORIES, terms: listGlossary() };
++}
++
++export function getTerm(slug) {
++  const row = db.prepare('SELECT * FROM glossary WHERE slug = ?').get(slug);
++  return row ? rowToTerm(row) : null;
++}
++
++export function createTerm(input) {
++  if (!input.term || !String(input.term).trim()) throw httpError(400, 'Le terme est obligatoire');
++  if (!input.definition || !String(input.definition).trim()) throw httpError(400, 'La définition est obligatoire');
++  const exists = (s) => !!db.prepare('SELECT 1 FROM glossary WHERE slug = ?').get(s);
++  const slug = uniqueSlug(input.slug || input.term, exists);
++  const n = db.prepare('SELECT COUNT(*) AS n FROM glossary').get().n;
++  rawInsertGlossary({
++    slug, term: input.term, category: input.category ?? null, definition: input.definition,
++    example: input.example ?? null, aliases: aliasesToStr(input.aliases), sortOrder: n,
++  });
++  return getTerm(slug);
++}
++
++export function updateTerm(slug, input) {
++  const row = db.prepare('SELECT * FROM glossary WHERE slug = ?').get(slug);
++  if (!row) throw httpError(404, 'Terme introuvable');
++  db.prepare(
++    `UPDATE glossary SET term=?, category=?, definition=?, example=?, aliases=?, updated_at=? WHERE slug=?`
++  ).run(
++    input.term ?? row.term, input.category ?? row.category, input.definition ?? row.definition,
++    input.example ?? row.example,
++    input.aliases !== undefined ? aliasesToStr(input.aliases) : row.aliases,
++    nowIso(), slug
++  );
++  return getTerm(slug);
++}
++
++export function deleteTerm(slug) {
++  db.prepare('DELETE FROM glossary WHERE slug = ?').run(slug);
++}
++
++function upsertTermRaw(t) {
++  const exists = db.prepare('SELECT 1 FROM glossary WHERE slug = ?').get(t.slug);
++  if (exists) {
++    db.prepare('UPDATE glossary SET term=?, category=?, definition=?, example=?, aliases=?, updated_at=? WHERE slug=?')
++      .run(t.term, t.category ?? null, t.definition, t.example ?? null, aliasesToStr(t.aliases), nowIso(), t.slug);
++  } else {
++    const n = db.prepare('SELECT COUNT(*) AS n FROM glossary').get().n;
++    rawInsertGlossary({
++      slug: t.slug, term: t.term, category: t.category ?? null, definition: t.definition,
++      example: t.example ?? null, aliases: aliasesToStr(t.aliases), sortOrder: n,
++    });
++  }
++}
++
+ // =========================================================================
+ //  IMPORT / EXPORT (sauvegarde et partage de packs de contenu)
+ // =========================================================================
+@@ -531,7 +666,12 @@ export function exportContent() {
+         .all(p.slug).map((it) => ({ kind: it.kind, ref: it.ref_slug })),
+     }));
+ 
+-  return { version: 1, exportedAt: nowIso(), themes, activities, lessons, parcours };
++  const glossary = listGlossary().map((t) => ({
++    slug: t.slug, term: t.term, category: t.category,
++    definition: t.definition, example: t.example, aliases: t.aliases,
++  }));
++
++  return { version: 1, exportedAt: nowIso(), themes, activities, lessons, parcours, glossary };
+ }
+ 
+ function upsertActivityRaw(a) {
+@@ -600,15 +740,16 @@ export function importContent(bundle, { mode = 'merge' } = {}) {
+   const activities = Array.isArray(bundle.activities) ? bundle.activities : [];
+   const lessons = Array.isArray(bundle.lessons) ? bundle.lessons : [];
+   const parcoursList = Array.isArray(bundle.parcours) ? bundle.parcours : [];
+-  if (!themes.length && !activities.length && !lessons.length && !parcoursList.length) {
+-    throw httpError(400, 'Aucun contenu à importer (clés attendues : themes, activities, lessons, parcours).');
++  const glossary = Array.isArray(bundle.glossary) ? bundle.glossary : [];
++  if (!themes.length && !activities.length && !lessons.length && !parcoursList.length && !glossary.length) {
++    throw httpError(400, 'Aucun contenu à importer (clés attendues : themes, activities, lessons, parcours, glossary).');
+   }
+ 
+-  const counts = { themes: 0, activities: 0, lessons: 0, parcours: 0 };
++  const counts = { themes: 0, activities: 0, lessons: 0, parcours: 0, glossary: 0 };
+   db.exec('BEGIN');
+   try {
+     if (mode === 'replace') {
+-      db.exec('DELETE FROM parcours_items; DELETE FROM parcours; DELETE FROM lessons; DELETE FROM activities; DELETE FROM themes;');
++      db.exec('DELETE FROM parcours_items; DELETE FROM parcours; DELETE FROM lessons; DELETE FROM activities; DELETE FROM themes; DELETE FROM glossary;');
+     }
+     for (const t of themes) {
+       if (!t || (!t.id && !t.label)) continue;
+@@ -626,6 +767,10 @@ export function importContent(bundle, { mode = 'merge' } = {}) {
+       if (!p || !p.slug || !p.title) continue;
+       upsertParcoursRaw(p); counts.parcours++;
+     }
++    for (const t of glossary) {
++      if (!t || !t.slug || !t.term || !t.definition) continue;
++      upsertTermRaw(t); counts.glossary++;
++    }
+     db.exec('COMMIT');
+   } catch (e) {
+     db.exec('ROLLBACK');
+diff --git a/server/index.js b/server/index.js
+index 9451a56..fb8f1c3 100644
+--- a/server/index.js
++++ b/server/index.js
+@@ -75,6 +75,8 @@ route('GET', '/api/parcours/:slug', (req, res, { params }) => {
+   sendJson(res, 200, p);
+ });
+ 
++route('GET', '/api/glossary', (req, res) => sendJson(res, 200, content.getGlossaryPayload()));
++
+ route('POST', '/api/learners', async (req, res) => {
+   const body = await readJsonBody(req);
+   const theme = typeof body.theme === 'string' ? body.theme : null;
+@@ -242,6 +244,17 @@ route('DELETE', '/api/admin/themes/:id', admin((req, res, { params }) => {
+   content.deleteTheme(params.id); sendJson(res, 200, { ok: true });
+ }));
+ 
++// Glossaire
++route('GET', '/api/admin/glossary', admin((req, res) =>
++  sendJson(res, 200, content.getGlossaryPayload())));
++route('POST', '/api/admin/glossary', admin(async (req, res) =>
++  sendJson(res, 201, content.createTerm(await readJsonBody(req)))));
++route('PUT', '/api/admin/glossary/:slug', admin(async (req, res, { params }) =>
++  sendJson(res, 200, content.updateTerm(params.slug, await readJsonBody(req)))));
++route('DELETE', '/api/admin/glossary/:slug', admin((req, res, { params }) => {
++  content.deleteTerm(params.slug); sendJson(res, 200, { ok: true });
++}));
++
+ // Import / Export de contenu (packs réutilisables, sans données d'apprenant)
+ route('GET', '/api/admin/export', admin((req, res) =>
+   sendJson(res, 200, content.exportContent())));
+diff --git a/test/backend.test.js b/test/backend.test.js
+index db055fb..a14e4a3 100644
+--- a/test/backend.test.js
++++ b/test/backend.test.js
+@@ -130,11 +130,43 @@ const SAMPLE_PACK = {
+     slug: 'pack-parcours', theme: 'pack-theme', title: 'Parcours du pack', status: 'published',
+     items: [{ kind: 'lesson', ref: 'pack-lecon' }, { kind: 'activity', ref: 'pack-quiz' }],
+   }],
++  glossary: [{
++    slug: 'pack-terme', term: 'Terme du pack', category: 'internet',
++    definition: 'Une définition de test.', example: 'Comme un exemple.', aliases: ['alias-test'],
++  }],
+ };
+ 
+-test('import (merge) : crée thèmes, activités, leçons et parcours', () => {
++test('amorçage : glossaire chargé depuis data/glossary.json', () => {
++  const g = content.getGlossaryPayload();
++  assert.ok(g.categories.length >= 4, 'des catégories de glossaire');
++  assert.ok(g.terms.length >= 50, 'de nombreux termes amorcés');
++  for (const t of g.terms) {
++    assert.ok(t.term && t.definition, `terme et définition pour ${t.slug}`);
++    assert.ok(Array.isArray(t.aliases), 'aliases est un tableau');
++  }
++  // tri alphabétique insensible aux accents
++  const terms = g.terms.map((t) => t.term);
++  assert.deepEqual(terms, [...terms].sort((a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base' })));
++});
++
++test('CRUD glossaire : créer, modifier, supprimer', () => {
++  const t = content.createTerm({ term: 'Octet test', category: 'usages', definition: 'Unité.', example: 'Comme un gramme.', aliases: ['bit', 'byte'] });
++  assert.ok(t.slug);
++  assert.deepEqual(t.aliases, ['bit', 'byte']);
++  const up = content.updateTerm(t.slug, { definition: 'Unité de mesure.' });
++  assert.equal(up.definition, 'Unité de mesure.');
++  assert.equal(up.term, 'Octet test', 'les champs non fournis sont conservés');
++  content.deleteTerm(t.slug);
++  assert.equal(content.getTerm(t.slug), null);
++});
++
++test('glossaire : terme sans définition refusé', () => {
++  assert.throws(() => content.createTerm({ term: 'X' }), /définition/i);
++});
++
++test('import (merge) : crée thèmes, activités, leçons, parcours et glossaire', () => {
+   const counts = content.importContent(structuredClone(SAMPLE_PACK), { mode: 'merge' });
+-  assert.deepEqual(counts, { themes: 1, activities: 1, lessons: 1, parcours: 1 });
++  assert.deepEqual(counts, { themes: 1, activities: 1, lessons: 1, parcours: 1, glossary: 1 });
+ 
+   assert.ok(content.listThemes().some((t) => t.id === 'pack-theme'));
+   const quiz = content.getActivity('pack-quiz');
+@@ -143,6 +175,7 @@ test('import (merge) : crée thèmes, activités, leçons et parcours', () => {
+   assert.ok(content.getLesson('pack-lecon'));
+   const p = content.getParcours('pack-parcours');
+   assert.equal(p.items.length, 2, 'les items du parcours sont résolus');
++  assert.ok(content.getTerm('pack-terme'), 'le terme de glossaire est importé');
+ });
+ 
+ test('import (merge) : met à jour un élément existant par slug', () => {
+@@ -170,10 +203,11 @@ test('import : rejette un format invalide', () => {
+ 
+ test('import (replace) : remplace tout le contenu sans toucher au reste', () => {
+   const counts = content.importContent(structuredClone(SAMPLE_PACK), { mode: 'replace' });
+-  assert.deepEqual(counts, { themes: 1, activities: 1, lessons: 1, parcours: 1 });
++  assert.deepEqual(counts, { themes: 1, activities: 1, lessons: 1, parcours: 1, glossary: 1 });
+   // Tout l'ancien contenu a disparu, seul le pack subsiste
+   assert.equal(content.listThemes().length, 1);
+   assert.equal(content.listActivityMeta({ includeDrafts: true }).length, 1);
+   assert.equal(content.getActivity('quiz-cybersecurite', { includeDrafts: true }), null, 'ancien contenu effacé');
+   assert.ok(content.getActivity('pack-quiz'), 'le pack est bien présent');
++  assert.equal(content.getGlossaryPayload().terms.length, 1, 'glossaire remplacé');
+ });
+-- 
+2.43.0
+
