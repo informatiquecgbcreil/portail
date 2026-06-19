@@ -56,6 +56,27 @@ Puis ouvrir :
 > ⚠️ **Changez `ADMIN_PASSWORD`** avant toute mise en ligne. Servez le site
 > derrière HTTPS (reverse proxy) en production.
 
+## 🚀 Mettre en ligne (production)
+
+Le serveur peut tourner derrière n'importe quel reverse-proxy (Nginx, Caddy,
+Apache…) qui gère le HTTPS et transmet le trafic au port Node. Trois points
+clés en production :
+
+- **Node ≥ 22.5** (pour `node:sqlite`).
+- **`DB_PATH`** sur un emplacement **persistant** (et idéalement **hors** du
+  dossier de code, pour ne pas écraser la base lors des mises à jour).
+- **`ADMIN_PASSWORD`** défini sur une vraie valeur.
+
+### Hébergement mutualisé cPanel (o2switch, Passenger)
+
+Sur un hébergement de type **o2switch** (cPanel + Phusion Passenger), utilisez
+le point d'entrée **`loader.cjs`** fourni à la racine : Passenger ne démarre pas
+directement une application ESM, et ce petit pont CommonJS importe le serveur.
+Dans « Setup Node.js App », réglez **Application startup file = `loader.cjs`**.
+
+👉 Guide complet, pas à pas (sous-domaine, HTTPS, variables, mises à jour,
+sauvegardes, dépannage) : **[DEPLOY-O2SWITCH.md](DEPLOY-O2SWITCH.md)**.
+
 ## 🛠️ Gérer le contenu depuis l'espace formateur
 
 Tout le contenu vit en base SQLite et se gère depuis **`/admin`** (7 onglets) :

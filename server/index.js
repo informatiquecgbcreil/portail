@@ -319,6 +319,10 @@ async function handleStatic(req, res, pathname) {
 // =====================================================================
 
 const server = createServer(async (req, res) => {
+  // En-têtes de sécurité par défaut, appliqués à toutes les réponses.
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   try {
     const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
     const pathname = url.pathname;
@@ -351,3 +355,14 @@ server.listen(config.port, () => {
   console.log(`      Application : http://localhost:${config.port}/`);
   console.log(`      Tableau de bord formateur : http://localhost:${config.port}/admin\n`);
 });
+
+// Arrêt propre (utile derrière un gestionnaire de processus comme Passenger).
+for (const sig of ['SIGTERM', 'SIGINT']) {
+  process.on(sig, () => {
+    server.close(() => {
+      try { store.db.close(); } catch { /* ignore */ }
+      process.exit(0);
+    });
+    setTimeout(() => process.exit(0), 3000).unref();
+  });
+}
