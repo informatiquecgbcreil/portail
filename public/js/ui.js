@@ -99,3 +99,42 @@ export function formatDuration(ms) {
   const m = Math.floor(s / 60);
   return `${m} min ${String(s % 60).padStart(2, '0')} s`;
 }
+
+// --- Lecture vocale (synthèse du navigateur, sans dépendance) --------------
+
+export function canSpeak() {
+  return typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined';
+}
+
+export function speak(text) {
+  if (!canSpeak()) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(text || ''));
+    u.lang = 'fr-FR';
+    u.rate = 0.95;
+    speechSynthesis.speak(u);
+  } catch { /* ignore */ }
+}
+
+export function stopSpeaking() {
+  if (canSpeak()) { try { speechSynthesis.cancel(); } catch { /* ignore */ } }
+}
+
+// Bouton « 🔊 Écouter / ⏹ Stop » qui lit le texte fourni (fonction ou chaîne).
+export function listenButton(getText, attrs = {}) {
+  if (!canSpeak()) return null;
+  let playing = false;
+  const btn = el('button', { class: 'btn ghost listen-btn', type: 'button', ...attrs }, '🔊 Écouter');
+  btn.addEventListener('click', () => {
+    if (playing) { stopSpeaking(); playing = false; btn.textContent = '🔊 Écouter'; return; }
+    const text = typeof getText === 'function' ? getText() : getText;
+    speak(text);
+    playing = true;
+    btn.textContent = '⏹ Arrêter';
+    const poll = setInterval(() => {
+      if (!speechSynthesis.speaking) { playing = false; btn.textContent = '🔊 Écouter'; clearInterval(poll); }
+    }, 400);
+  });
+  return btn;
+}

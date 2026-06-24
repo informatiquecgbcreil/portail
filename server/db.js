@@ -53,7 +53,16 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_events_created   ON events(created_at);
   CREATE INDEX IF NOT EXISTS idx_attempts_learner ON attempts(learner_code);
   CREATE INDEX IF NOT EXISTS idx_attempts_activity ON attempts(activity);
+  CREATE INDEX IF NOT EXISTS idx_attempts_finished ON attempts(finished_at);
 `);
+
+// Migration : référence externe optionnelle (ex. ID d'un ERP), pour relier un
+// code anonyme à une personne sans stocker de donnée personnelle ici.
+const learnerCols = db.prepare('PRAGMA table_info(learners)').all().map((c) => c.name);
+if (!learnerCols.includes('external_id')) {
+  db.exec('ALTER TABLE learners ADD COLUMN external_id TEXT');
+}
+db.exec('CREATE INDEX IF NOT EXISTS idx_learners_ext ON learners(external_id)');
 
 const nowIso = () => new Date().toISOString();
 
@@ -62,9 +71,10 @@ const nowIso = () => new Date().toISOString();
 const stmt = {
   learnerExists: db.prepare('SELECT 1 FROM learners WHERE code = ?'),
   insertLearner: db.prepare(
-    'INSERT INTO learners (code, theme, created_at, last_seen) VALUES (?, ?, ?, ?)'
+    'INSERT INTO learners (code, theme, external_id, created_at, last_seen) VALUES (?, ?, ?, ?, ?)'
   ),
   getLearner: db.prepare('SELECT * FROM learners WHERE code = ?'),
+  getLearnerByExternal: db.prepare('SELECT * FROM learners WHERE external_id = ? ORDER BY created_at LIMIT 1'),
   touchLearner: db.prepare('UPDATE learners SET last_seen = ? WHERE code = ?'),
   insertEvent: db.prepare(
     `INSERT INTO events (learner_code, activity, theme, type, data, created_at)
@@ -89,15 +99,20 @@ export function learnerExists(code) {
   return !!stmt.learnerExists.get(code);
 }
 
-export function createLearner(theme = null) {
+export function createLearner(theme = null, externalId = null) {
   const code = generateUniqueCode(learnerExists);
   const now = nowIso();
-  stmt.insertLearner.run(code, theme, now, now);
+  stmt.insertLearner.run(code, theme, externalId, now, now);
   return stmt.getLearner.get(code);
 }
 
 export function getLearner(code) {
   return stmt.getLearner.get(code) || null;
+}
+
+export function getLearnerByExternalId(externalId) {
+  if (externalId == null || externalId === '') return null;
+  return stmt.getLearnerByExternal.get(String(externalId)) || null;
 }
 
 export function touchLearner(code) {
@@ -156,6 +171,7 @@ export function listLearnersWithSummary() {
       `SELECT
          l.code,
          l.theme,
+         l.external_id,
          l.created_at,
          l.last_seen,
          (SELECT COUNT(*) FROM attempts a WHERE a.learner_code = l.code) AS attempts,
@@ -204,4 +220,55 @@ export function getAllAttempts() {
   return db
     .prepare('SELECT * FROM attempts ORDER BY finished_at DESC')
     .all();
+}
+
+// Activités jouées par thème (pour graphique de répartition).
+export function getThemeStats() {
+  return db.prepare(
+    `SELECT theme, COUNT(*) AS attempts, COUNT(DISTINCT learner_code) AS learners
+     FROM attempts GROUP BY theme ORDER BY attempts DESC`
+  ).all();
+}
+
+// Nombre de parties terminées par jour, sur les N derniers jours.
+export function getDailyActivity(days = 30) {
+  const cutoff = new Date(Date.now() - days * 86400000).toISOString();
+  return db.prepare(
+    `SELECT substr(finished_at, 1, 10) AS day, COUNT(*) AS n
+     FROM attempts WHERE finished_at >= ?
+     GROUP BY day ORDER BY day`
+  ).all(cutoff);
+}
+
+// Tentatives terminées depuis une date (pour synchronisation incrémentale par
+// un système externe). Inclut la référence externe du code (si liée).
+export function getAttemptsSince(sinceIso = null) {
+  const base =
+    `SELECT a.*, l.external_id
+     FROM attempts a JOIN learners l ON a.learner_code = l.code`;
+  if (sinceIso) {
+    return db.prepare(base + ' WHERE a.finished_at >= ? ORDER BY a.finished_at').all(sinceIso);
+  }
+  return db.prepare(base + ' ORDER BY a.finished_at').all();
+}
+
+// Agrégation par question (depuis le journal d'événements) : total de réponses
+// et nombre de bonnes réponses. Permet de repérer les questions les plus ratées.
+export function getQuestionStats() {
+  const rows = db.prepare(
+    "SELECT activity, data FROM events WHERE type = 'question_answered' AND data IS NOT NULL"
+  ).all();
+  const map = new Map();
+  for (const r of rows) {
+    let d;
+    try { d = JSON.parse(r.data); } catch { continue; }
+    const qid = d.question;
+    if (qid == null) continue;
+    const key = r.activity + ' ' + qid;
+    const m = map.get(key) || { activity: r.activity, question: qid, total: 0, correct: 0 };
+    m.total++;
+    if (d.correct) m.correct++;
+    map.set(key, m);
+  }
+  return [...map.values()];
 }

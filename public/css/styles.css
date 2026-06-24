@@ -814,3 +814,167 @@ table.data tbody tr:hover { background: var(--surface-2); }
 @media (max-width: 640px) {
   .size-scale { grid-template-columns: 1fr 1fr 1fr; }
 }
+
+/* =========================================================================
+   Accessibilité (taille du texte, contraste) + lecture audio
+   ========================================================================= */
+
+html.a11y-lg { font-size: 18px; }
+html.a11y-xl { font-size: 20.5px; }
+html.a11y-contrast {
+  --text-soft: #1f2937;
+  --muted: #334155;
+  --border: #475569;
+}
+html.a11y-contrast a { text-decoration: underline; }
+html.a11y-contrast .badge, html.a11y-contrast .btn.secondary { border-width: 2px; }
+
+.a11y-widget { position: fixed; left: 1rem; bottom: 1rem; z-index: 1000;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+.a11y-fab { width: 3rem; height: 3rem; border-radius: 50%; border: none; cursor: pointer;
+  background: var(--primary); color: #fff; font-size: 1.5rem; box-shadow: var(--shadow); }
+.a11y-fab:hover { background: var(--primary-dark); }
+.a11y-panel { width: 230px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 0.9rem; box-shadow: var(--shadow); }
+.a11y-panel[hidden] { display: none; }
+.a11y-title { margin: 0 0 0.6rem; font-weight: 800; }
+.a11y-row { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.6rem; }
+.a11y-row .btn { padding: 0.35rem 0.8rem; }
+.a11y-size-label { flex: 1; text-align: center; font-size: 0.85rem; }
+.a11y-panel .btn.secondary { width: 100%; }
+.a11y-hint { font-size: 0.75rem; margin: 0.5rem 0 0; }
+.listen-btn { white-space: nowrap; }
+.doc-tools { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+/* =========================================================================
+   Outils : testeur de mot de passe, anti-arnaque
+   ========================================================================= */
+
+.pw-input-row { display: flex; gap: 0.5rem; align-items: center; }
+.pw-input-row input { flex: 1; }
+.pw-meter { height: 12px; margin-top: 0.9rem; background: var(--surface-2);
+  border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+.pw-meter > span { display: block; height: 100%; width: 0; border-radius: 999px;
+  transition: width 0.25s ease, background 0.25s ease; }
+.pw-label { font-weight: 800; }
+.pw-tips { margin: 0.7rem 0 0; padding-left: 1.2rem; color: var(--text-soft); }
+.pw-tips li { margin: 0.25rem 0; }
+.pw-gen-out { flex: 1; font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 700; }
+
+.scam-q { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.7rem 0.9rem; background: var(--surface); }
+.scam-q p { margin: 0; flex: 1; min-width: 200px; }
+.seg-group { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; flex: none; }
+.seg { border: none; background: var(--surface-2); cursor: pointer; font: inherit; font-weight: 700;
+  padding: 0.4rem 1.1rem; color: var(--text-soft); }
+.seg.on { background: var(--primary); color: #fff; }
+
+.gt-head-right { display: inline-flex; align-items: center; gap: 0.4rem; flex: none; }
+.gt-speak { border: none; background: transparent; cursor: pointer; font-size: 1rem;
+  padding: 0.1rem 0.35rem; border-radius: 6px; line-height: 1; }
+.gt-speak:hover { background: var(--surface-2); }
+
+/* =========================================================================
+   Impression (fiches mémo)
+   ========================================================================= */
+
+/* =========================================================================
+   Personnalisation : annonce, accueil, installation (PWA)
+   ========================================================================= */
+
+.app-banner { display: flex; align-items: center; gap: 1rem;
+  background: var(--primary-soft); color: var(--text);
+  border-bottom: 1px solid var(--border); padding: 0.6rem 1.2rem; }
+.app-banner .ab-text { flex: 1; font-weight: 600; }
+.app-banner .ab-close { border: none; background: transparent; cursor: pointer;
+  font-size: 1rem; color: var(--text-soft); padding: 0.2rem 0.4rem; border-radius: 6px; }
+.app-banner .ab-close:hover { background: rgba(0, 0, 0, 0.06); }
+
+.welcome-card { background: var(--primary-soft); border: 1px solid var(--border);
+  border-left: 5px solid var(--primary); border-radius: var(--radius-sm); padding: 1rem 1.2rem; }
+.welcome-card h2 { color: var(--primary); }
+
+.footer-note { margin-top: 0.6rem; font-weight: 600; }
+
+.install-bar { position: fixed; left: 1rem; right: 1rem; bottom: 1rem; z-index: 1001;
+  display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 0.8rem 1rem; max-width: 640px; margin: 0 auto; }
+.install-bar .spacer { flex: 1; }
+@media (max-width: 560px) { .install-bar { left: 0.6rem; right: 0.6rem; } }
+
+/* =========================================================================
+   Mode présentation (vidéoprojecteur)
+   ========================================================================= */
+
+body.mode-presenter .site-header,
+body.mode-presenter .site-footer,
+body.mode-presenter .a11y-widget,
+body.mode-presenter .install-bar,
+body.mode-presenter .app-banner { display: none !important; }
+body.mode-presenter .site-main { padding: 0; max-width: none; }
+body.mode-presenter .view { max-width: none; margin: 0; padding: 0; background: transparent; box-shadow: none; border-radius: 0; }
+
+.presenter { display: flex; flex-direction: column; gap: 1rem; min-height: 100vh; padding: 1.2rem; background: var(--surface); }
+.pr-bar { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.pr-bar .pr-title { flex: 1; font-weight: 800; }
+.pr-bar .pr-count { font-weight: 800; font-variant-numeric: tabular-nums; }
+.pr-stage { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 1.6rem;
+  width: 100%; max-width: 1100px; margin: 0 auto; }
+.pr-prompt { font-size: clamp(1.6rem, 4.2vw, 3rem); font-weight: 800; line-height: 1.2; text-align: center; }
+.pr-choices { display: grid; gap: 1rem; }
+.pr-choice { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.3rem;
+  font-size: clamp(1.1rem, 2.6vw, 1.9rem); border: 2px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.pr-choice.correct { border-color: var(--success); background: var(--success-soft); }
+.pr-choice .pr-choice-text { flex: 1; }
+.pr-key { flex: none; width: 2.4rem; height: 2.4rem; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%; background: var(--accent, var(--primary)); color: #fff; font-weight: 800; }
+.pr-check { color: var(--success); font-weight: 800; font-size: 1.6rem; }
+.pr-explain { font-size: clamp(1rem, 2.1vw, 1.4rem); background: var(--surface-2);
+  border-left: 6px solid var(--accent, var(--primary)); padding: 1rem 1.2rem; border-radius: var(--radius-sm); }
+.pr-controls { display: flex; gap: 1rem; justify-content: center; align-items: center; flex-wrap: wrap; }
+.pr-help { text-align: center; }
+@media (max-width: 560px) { .pr-prompt { font-size: 1.5rem; } .pr-choice { font-size: 1.1rem; } }
+
+/* Logo personnalisé (image) à la place de l'emoji de marque */
+.brand-logo-img { width: 2.2rem; height: 2.2rem; object-fit: contain; border-radius: 8px; display: block; }
+.logo-preview { display: flex; align-items: center; justify-content: center; min-height: 84px;
+  border: 1px dashed var(--border); border-radius: var(--radius-sm); background: var(--surface-2); padding: 0.5rem; }
+.logo-preview img { max-width: 120px; max-height: 72px; object-fit: contain; }
+
+/* Graphiques du tableau de bord (HTML/CSS) */
+.chart-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; }
+@media (max-width: 700px) { .chart-2 { grid-template-columns: 1fr; } }
+.hchart { display: grid; gap: 0.45rem; }
+.chart-row { display: grid; grid-template-columns: minmax(90px, 28%) 1fr auto; align-items: center; gap: 0.6rem; }
+.chart-label { font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chart-track { background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; height: 14px; overflow: hidden; }
+.chart-fill { display: block; height: 100%; border-radius: 999px; min-width: 2px; }
+.chart-val { font-weight: 800; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.vchart { display: flex; align-items: flex-end; gap: 2px; height: 120px;
+  border-bottom: 2px solid var(--border); padding: 0 2px; }
+.vchart .vbar { flex: 1; background: var(--primary); border-radius: 3px 3px 0 0; min-height: 2px; }
+
+/* Planche de codes (kit ateliers) */
+.ticket-sheet { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0.8rem; }
+.ticket { border: 1px dashed #94a3b8; border-radius: var(--radius-sm); padding: 0.8rem; text-align: center;
+  background: #fff; break-inside: avoid; }
+.ticket-qr { width: 70%; margin: 0 auto 0.5rem; }
+.ticket-qr svg { width: 100%; height: auto; display: block; }
+.ticket-code { font-weight: 800; font-size: 1.1rem; letter-spacing: 0.02em; }
+.ticket-note { font-size: 0.75rem; color: var(--muted); margin-top: 0.2rem; }
+
+@media print {
+  .app-banner, .install-bar, .admin-tabs,
+  .site-header, .site-footer, #toast, .a11y-widget, .no-print,
+  .theme-filters, .tools-callouts, .activity-topbar, .parcours-nav, .back-link { display: none !important; }
+  .ticket-sheet { grid-template-columns: repeat(3, 1fr); }
+  .ticket { border: 1px dashed #999 !important; }
+  * { box-shadow: none !important; }
+  body, .site-main { background: #fff !important; }
+  a { color: #000 !important; text-decoration: underline; }
+  h1, h2, h3 { color: #000 !important; }
+  .glossary-term, .lesson-body, .info-card, .conv-card, .scam-q { border: 1px solid #ccc !important; break-inside: avoid; }
+  .glossary-grid { display: block !important; }
+  .glossary-letter { position: static !important; }
+}

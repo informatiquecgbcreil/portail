@@ -24,6 +24,7 @@ export const api = {
   getLesson: (slug) => request('GET', `/api/lessons/${encodeURIComponent(slug)}`),
   getParcours: (slug) => request('GET', `/api/parcours/${encodeURIComponent(slug)}`),
   getGlossary: () => request('GET', '/api/glossary'),
+  getSettings: () => request('GET', '/api/settings'),
   createLearner: (theme) => request('POST', '/api/learners', { theme }),
   resumeLearner: (code) => request('GET', `/api/learners/${encodeURIComponent(code)}`),
   sendEvent: (payload) => request('POST', '/api/events', payload),

@@ -36,6 +36,7 @@ export const config = {
   port: Number(process.env.PORT) || 3000,
   adminPassword: process.env.ADMIN_PASSWORD || 'change-moi',
   dbPath: process.env.DB_PATH || join(ROOT, 'data', 'portail.db'),
+  integrationToken: process.env.INTEGRATION_TOKEN || '',
 };
 
 if (config.adminPassword === 'change-moi') {

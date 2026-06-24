@@ -1,6 +1,6 @@
 // Moteur de leçon / tuto : affiche un contenu Markdown.
 
-import { el } from '../ui.js';
+import { el, listenButton } from '../ui.js';
 import { renderMarkdown } from '../lib/markdown.js';
 
 const CATEGORY = {
@@ -22,6 +22,13 @@ export function render(lesson, ctx) {
     doneBtn.disabled = true;
   } }, '✅ J\'ai lu cette leçon');
 
+  const body = el('article', { class: 'lesson-body', html: renderMarkdown(lesson.body) });
+
+  const tools = el('div', { class: 'doc-tools no-print' }, [
+    listenButton(() => `${lesson.title}. ${body.textContent}`),
+    el('button', { class: 'btn ghost', type: 'button', onclick: () => window.print() }, '🖨️ Imprimer'),
+  ]);
+
   return el('div', { class: 'stack' }, [
     el('div', { class: 'activity-header' }, [
       el('div', { class: 'big-icon', 'aria-hidden': 'true' }, lesson.icon || cat.icon),
@@ -36,7 +43,8 @@ export function render(lesson, ctx) {
       ]),
     ]),
     lesson.description ? el('p', { class: 'lead' }, lesson.description) : null,
-    el('article', { class: 'lesson-body', html: renderMarkdown(lesson.body) }),
-    el('div', { class: 'actions-row', style: { justifyContent: 'center' } }, [doneBtn]),
+    tools,
+    body,
+    el('div', { class: 'actions-row no-print', style: { justifyContent: 'center' } }, [doneBtn]),
   ]);
 }

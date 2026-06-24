@@ -4,13 +4,14 @@ import { el, clear, toast } from '/js/ui.js';
 import { adminFetch, field, bindInput, bindTextarea, confirmDelete, state } from './core.js';
 
 let host;
-let onThemesChanged = () => {};
-export function render(onChange) { host = el('div'); if (onChange) onThemesChanged = onChange; showList(); return host; }
+export function render() { host = el('div'); showList(); return host; }
 
+// Recharge la liste des thèmes dans l'état partagé (utilisé par les autres
+// onglets). NE PAS re-rendre la coquille ici : cela relancerait render() →
+// refresh() en boucle infinie.
 async function refresh() {
   const data = await adminFetch('GET', '/api/admin/themes');
   state.themes = data.themes;
-  onThemesChanged();
 }
 
 async function showList() {

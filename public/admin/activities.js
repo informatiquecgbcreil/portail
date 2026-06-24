@@ -53,6 +53,9 @@ function rowFor(a) {
     el('td', { class: 'center' }, statusBadge(a.status)),
     el('td', {}, el('div', { style: { display: 'flex', gap: '0.3rem', flexWrap: 'wrap' } }, [
       el('button', { class: 'btn ghost', onclick: () => startEdit(a.slug) }, '✏️ Éditer'),
+      (a.type === 'quiz' || a.type === 'enigma')
+        ? el('button', { class: 'btn ghost', title: 'Mode présentation (vidéoprojecteur)', onclick: () => window.open('/#/presenter/' + encodeURIComponent(a.slug), '_blank') }, '▶️ Présenter')
+        : null,
       el('button', { class: 'btn ghost', onclick: () => duplicate(a.slug) }, '⧉ Dupliquer'),
       el('button', { class: 'btn ghost danger', onclick: () => remove(a) }, '🗑️'),
     ])),

@@ -4,13 +4,18 @@
 
 process.env.DB_PATH = ':memory:';
 process.env.ADMIN_PASSWORD = 'test';
+process.env.INTEGRATION_TOKEN = 'test-token-123';
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { generateCode, generateUniqueCode, normalizeCode } from '../server/lib/codeGenerator.js';
 import { slugify, uniqueSlug } from '../server/lib/slug.js';
 
+// Import dynamique APRÈS avoir fixé DB_PATH : les `import` statiques sont
+// hoistés et s'exécuteraient avant la ligne process.env.DB_PATH ci-dessus,
+// ce qui ferait ouvrir la base de fichier par défaut au lieu de « :memory: ».
 const content = await import('../server/content.js');
+const store = await import('../server/db.js');
 
 test('génération de code : format Adjectif-Animal-NNN', () => {
   for (let i = 0; i < 100; i++) {
@@ -162,6 +167,61 @@ test('CRUD glossaire : créer, modifier, supprimer', () => {
 
 test('glossaire : terme sans définition refusé', () => {
   assert.throws(() => content.createTerm({ term: 'X' }), /définition/i);
+});
+
+test('réglages : valeurs par défaut puis personnalisation', () => {
+  const def = content.getSettings();
+  assert.equal(def.siteName, 'Le Portail des apprenants');
+  assert.equal(def.primaryColor, '');
+  assert.equal(def.logoDataUrl, '');
+  const up = content.updateSettings({ siteName: 'CGB Creil', primaryColor: '#123456', announcement: 'Atelier mardi' });
+  assert.equal(up.siteName, 'CGB Creil');
+  assert.equal(up.primaryColor, '#123456');
+  assert.equal(content.getSettings().announcement, 'Atelier mardi');
+  assert.equal(content.getSettings().tagline, def.tagline, 'un champ non fourni reste inchangé');
+});
+
+test('stats : agrégation par question, par jour et par thème', () => {
+  const l = store.createLearner('emi');
+  store.recordEvent({ code: l.code, activity: 'quiz-stats', theme: 'emi', type: 'question_answered', data: { question: 'q1', correct: false } });
+  store.recordEvent({ code: l.code, activity: 'quiz-stats', theme: 'emi', type: 'question_answered', data: { question: 'q1', correct: true } });
+  store.recordEvent({ code: l.code, activity: 'quiz-stats', theme: 'emi', type: 'question_answered', data: { question: 'q1', correct: false } });
+  const qs = store.getQuestionStats().find((s) => s.activity === 'quiz-stats' && s.question === 'q1');
+  assert.ok(qs, 'question agrégée');
+  assert.equal(qs.total, 3);
+  assert.equal(qs.correct, 1);
+
+  store.recordAttempt({ code: l.code, activity: 'quiz-stats', activityType: 'quiz', theme: 'emi', score: 2, maxScore: 3, durationMs: 1000 });
+  assert.ok(store.getThemeStats().find((t) => t.theme === 'emi' && t.attempts >= 1), 'thème agrégé');
+  assert.ok(store.getDailyActivity(30).reduce((s, d) => s + d.n, 0) >= 1, 'jour agrégé');
+});
+
+test('intégration : référence externe + synchronisation des tentatives', () => {
+  const l = store.createLearner('emi', 'erp-123');
+  assert.equal(l.external_id, 'erp-123');
+  assert.equal(store.getLearnerByExternalId('erp-123').code, l.code);
+  assert.equal(store.getLearnerByExternalId('inconnu'), null);
+  store.recordAttempt({ code: l.code, activity: 'quiz-x', activityType: 'quiz', theme: 'emi', score: 2, maxScore: 3, durationMs: 1000 });
+  const rows = store.getAttemptsSince('1970-01-01T00:00:00.000Z');
+  const mine = rows.find((a) => a.learner_code === l.code);
+  assert.ok(mine, 'tentative présente dans le flux');
+  assert.equal(mine.external_id, 'erp-123', 'la référence externe est jointe');
+});
+
+test('intégration : vérification du jeton', async () => {
+  const { checkIntegrationToken } = await import('../server/lib/auth.js');
+  assert.equal(checkIntegrationToken('test-token-123'), true);
+  assert.equal(checkIntegrationToken('mauvais'), false);
+  assert.equal(checkIntegrationToken(''), false);
+});
+
+test('réglages : inclus dans l\'export et l\'import', () => {
+  content.updateSettings({ siteName: 'Avant export' });
+  const dump = content.exportContent();
+  assert.equal(dump.settings.siteName, 'Avant export');
+  const counts = content.importContent({ settings: { siteName: 'Après import' } }, { mode: 'merge' });
+  assert.equal(content.getSettings().siteName, 'Après import');
+  assert.ok(counts && typeof counts === 'object');
 });
 
 test('import (merge) : crée thèmes, activités, leçons, parcours et glossaire', () => {

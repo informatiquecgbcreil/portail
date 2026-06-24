@@ -23,3 +23,37 @@ export function requireAdmin(req, res) {
   }
   return true;
 }
+
+// Jeton d'intégration machine-à-machine (ex. ERP) : distinct du mot de passe
+// formateur. L'API d'intégration est désactivée tant qu'aucun jeton n'est
+// configuré (INTEGRATION_TOKEN), par sécurité.
+export function checkIntegrationToken(provided) {
+  const expected = config.integrationToken;
+  if (!expected) return false;
+  if (typeof provided !== 'string' || provided.length === 0) return false;
+  const a = Buffer.from(provided);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length) return false;
+  return timingSafeEqual(a, b);
+}
+
+export function requireIntegration(req, res) {
+  if (!config.integrationToken) {
+    res.writeHead(503, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ error: 'API d\'intégration désactivée (INTEGRATION_TOKEN non défini).' }));
+    return false;
+  }
+  const token = req.headers['x-api-token'] || bearer(req);
+  if (!checkIntegrationToken(token)) {
+    res.writeHead(401, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ error: 'Jeton d\'intégration invalide' }));
+    return false;
+  }
+  return true;
+}
+
+function bearer(req) {
+  const h = req.headers['authorization'] || '';
+  const m = /^Bearer\s+(.+)$/i.exec(h);
+  return m ? m[1] : null;
+}

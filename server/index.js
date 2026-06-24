@@ -13,7 +13,7 @@ import { config } from './lib/config.js';
 import {
   sendJson, notFound, badRequest, serverError, readJsonBody, serveStatic,
 } from './lib/http.js';
-import { requireAdmin, checkAdminKey } from './lib/auth.js';
+import { requireAdmin, checkAdminKey, requireIntegration } from './lib/auth.js';
 import * as store from './db.js';
 import * as content from './content.js';
 
@@ -49,6 +49,12 @@ const admin = (handler) => (req, res, extra) => {
   return handler(req, res, extra);
 };
 
+// Enveloppe les handlers d'intégration (ERP) : jeton machine-à-machine.
+const integration = (handler) => (req, res, extra) => {
+  if (!requireIntegration(req, res)) return;
+  return handler(req, res, extra);
+};
+
 // =====================================================================
 //  Routes publiques (apprenants)
 // =====================================================================
@@ -76,6 +82,8 @@ route('GET', '/api/parcours/:slug', (req, res, { params }) => {
 });
 
 route('GET', '/api/glossary', (req, res) => sendJson(res, 200, content.getGlossaryPayload()));
+
+route('GET', '/api/settings', (req, res) => sendJson(res, 200, content.getSettings()));
 
 route('POST', '/api/learners', async (req, res) => {
   const body = await readJsonBody(req);
@@ -139,7 +147,30 @@ route('GET', '/api/admin/overview', admin((req, res) => {
     global: store.getGlobalStats(),
     activities: store.getActivityStats(),
     themes: content.listThemes(),
+    daily: store.getDailyActivity(30),
+    byTheme: store.getThemeStats(),
   });
+}));
+
+// Questions les plus ratées (enrichies avec le libellé de la question).
+route('GET', '/api/admin/insights', admin((req, res) => {
+  const cache = new Map(); // slug -> activité (ou null)
+  const getAct = (slug) => {
+    if (!cache.has(slug)) cache.set(slug, content.getActivity(slug, { includeDrafts: true }));
+    return cache.get(slug);
+  };
+  const rows = store.getQuestionStats().map((s) => {
+    const a = getAct(s.activity);
+    const q = a && Array.isArray(a.questions) ? a.questions.find((x) => x.id === s.question) : null;
+    const fails = s.total - s.correct;
+    return {
+      activity: s.activity, activityTitle: a ? a.title : s.activity,
+      question: s.question, questionText: q ? q.text : s.question,
+      total: s.total, correct: s.correct, fails,
+      failPct: s.total ? Math.round((100 * fails) / s.total) : 0,
+    };
+  }).sort((a, b) => (b.failPct - a.failPct) || (b.fails - a.fails));
+  sendJson(res, 200, { questions: rows });
 }));
 
 route('GET', '/api/admin/learners', admin((req, res) => {
@@ -154,6 +185,22 @@ route('GET', '/api/admin/learners/:code', admin((req, res, { params }) => {
     attempts: store.getAttemptsByLearner(learner.code).map(serializeAttempt),
     events: store.getEventsByLearner(learner.code).map(serializeEvent),
   });
+}));
+
+// Génération de codes en lot (kit ateliers)
+route('POST', '/api/admin/learners/batch', admin(async (req, res) => {
+  const body = await readJsonBody(req);
+  let count = parseInt(body.count, 10);
+  if (!Number.isFinite(count)) count = 0;
+  count = Math.max(1, Math.min(200, count));
+  const theme = typeof body.theme === 'string' && body.theme ? body.theme : null;
+  const codes = [];
+  for (let i = 0; i < count; i++) {
+    const learner = store.createLearner(theme);
+    store.recordEvent({ code: learner.code, type: 'learner_created', theme, data: { batch: true } });
+    codes.push(learner.code);
+  }
+  sendJson(res, 201, { codes });
 }));
 
 route('GET', '/api/admin/export.csv', admin((req, res) => {
@@ -255,6 +302,11 @@ route('DELETE', '/api/admin/glossary/:slug', admin((req, res, { params }) => {
   content.deleteTerm(params.slug); sendJson(res, 200, { ok: true });
 }));
 
+// Apparence / accueil (personnalisation)
+route('GET', '/api/admin/settings', admin((req, res) => sendJson(res, 200, content.getSettings())));
+route('PUT', '/api/admin/settings', admin(async (req, res) =>
+  sendJson(res, 200, content.updateSettings(await readJsonBody(req, 3 * 1024 * 1024)))));
+
 // Import / Export de contenu (packs réutilisables, sans données d'apprenant)
 route('GET', '/api/admin/export', admin((req, res) =>
   sendJson(res, 200, content.exportContent())));
@@ -263,6 +315,61 @@ route('POST', '/api/admin/import', admin(async (req, res) => {
   const mode = body && body.mode === 'replace' ? 'replace' : 'merge';
   const bundle = body && typeof body.bundle === 'object' && body.bundle ? body.bundle : body;
   sendJson(res, 200, { ok: true, counts: content.importContent(bundle, { mode }) });
+}));
+
+// =====================================================================
+//  Routes d'intégration (ERP) — API machine-à-machine (jeton dédié)
+// =====================================================================
+
+// Vérifier le jeton / la disponibilité.
+route('GET', '/api/integration/ping', integration((req, res) =>
+  sendJson(res, 200, { ok: true, service: 'portail', time: new Date().toISOString() })));
+
+// Créer (ou retrouver) un code anonyme rattaché à une référence externe.
+// Idempotent sur externalId : un même externalId renvoie toujours le même code.
+route('POST', '/api/integration/learners', integration(async (req, res) => {
+  const body = await readJsonBody(req);
+  const externalId = body.externalId != null && body.externalId !== '' ? String(body.externalId) : null;
+  const theme = typeof body.theme === 'string' ? body.theme : null;
+  let learner = externalId ? store.getLearnerByExternalId(externalId) : null;
+  let created = false;
+  if (!learner) {
+    learner = store.createLearner(theme, externalId);
+    created = true;
+    store.recordEvent({ code: learner.code, type: 'learner_created', theme, data: { via: 'integration' } });
+  }
+  sendJson(res, created ? 201 : 200, {
+    created, code: learner.code, externalId: learner.external_id,
+    theme: learner.theme, createdAt: learner.created_at,
+  });
+}));
+
+// Liste des apprenants (résumé) — pour synchronisation.
+route('GET', '/api/integration/learners', integration((req, res) =>
+  sendJson(res, 200, { learners: store.listLearnersWithSummary().map(serializeIntegLearner) })));
+
+// Détail d'un apprenant par sa référence externe (avec ses tentatives).
+route('GET', '/api/integration/learners/:externalId', integration((req, res, { params }) => {
+  const learner = store.getLearnerByExternalId(params.externalId);
+  if (!learner) return notFound(res, 'Référence externe inconnue');
+  const attempts = store.getAttemptsByLearner(learner.code).map(serializeAttempt)
+    .map((a) => ({ ...a, pct: a.maxScore > 0 ? Math.round((100 * a.score) / a.maxScore) : null }));
+  const scored = attempts.filter((a) => a.maxScore);
+  const avg = scored.length ? Math.round(scored.reduce((s, a) => s + (100 * a.score) / a.maxScore, 0) / scored.length) : null;
+  sendJson(res, 200, {
+    externalId: learner.external_id, code: learner.code, theme: learner.theme,
+    createdAt: learner.created_at, lastSeen: learner.last_seen,
+    summary: { attempts: attempts.length, activitiesDone: new Set(attempts.map((a) => a.activity)).size, averagePct: avg },
+    attempts,
+  });
+}));
+
+// Flux des tentatives terminées (incrémental via ?since=ISO) — cœur de la
+// synchronisation des statistiques vers l'ERP.
+route('GET', '/api/integration/attempts', integration((req, res, { url }) => {
+  const since = url.searchParams.get('since') || null;
+  const rows = store.getAttemptsSince(since).map(serializeIntegAttempt);
+  sendJson(res, 200, { since, count: rows.length, generatedAt: new Date().toISOString(), attempts: rows });
 }));
 
 // =====================================================================
@@ -289,6 +396,24 @@ function serializeEvent(e) {
   };
 }
 
+function serializeIntegLearner(r) {
+  return {
+    externalId: r.external_id, code: r.code, theme: r.theme,
+    createdAt: r.created_at, lastSeen: r.last_seen,
+    attempts: r.attempts, activitiesDone: r.activities_done, averagePct: r.avg_pct,
+  };
+}
+
+function serializeIntegAttempt(a) {
+  const pct = a.max_score > 0 ? Math.round((100 * a.score) / a.max_score) : null;
+  return {
+    id: a.id, externalId: a.external_id, code: a.learner_code,
+    activity: a.activity, activityType: a.activity_type, theme: a.theme,
+    score: a.score, maxScore: a.max_score, pct,
+    durationMs: a.duration_ms, startedAt: a.started_at, finishedAt: a.finished_at,
+  };
+}
+
 function numOrNull(v) {
   const n = Number(v);
   return Number.isFinite(n) ? n : null;
@@ -297,6 +422,36 @@ function numOrNull(v) {
 function csvCell(v) {
   const s = String(v ?? '');
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+// Manifest PWA construit à partir des réglages (nom, couleur, logo).
+function serveManifest(res) {
+  const s = content.getSettings();
+  const icon = s.logoDataUrl
+    ? { src: s.logoDataUrl, type: guessDataUrlType(s.logoDataUrl), sizes: 'any', purpose: 'any maskable' }
+    : { src: '/icons/icon.svg', type: 'image/svg+xml', sizes: 'any', purpose: 'any maskable' };
+  const manifest = {
+    name: s.siteName || 'Le Portail des apprenants',
+    short_name: (s.siteName || 'Portail').slice(0, 18),
+    description: s.tagline || "Apprendre le numérique en s'amusant, sans données personnelles.",
+    lang: 'fr', dir: 'ltr', start_url: '/', scope: '/',
+    display: 'standalone', orientation: 'portrait-primary',
+    background_color: '#0f172a',
+    theme_color: /^#[0-9a-fA-F]{6}$/.test(s.primaryColor || '') ? s.primaryColor : '#0f172a',
+    icons: [icon, { ...icon, purpose: 'any' }],
+  };
+  const body = JSON.stringify(manifest);
+  res.writeHead(200, {
+    'Content-Type': 'application/manifest+json; charset=utf-8',
+    'Content-Length': Buffer.byteLength(body),
+    'Cache-Control': 'no-cache',
+  });
+  res.end(body);
+}
+
+function guessDataUrlType(dataUrl) {
+  const m = /^data:([^;,]+)/.exec(dataUrl || '');
+  return m ? m[1] : 'image/png';
 }
 
 // =====================================================================
@@ -332,6 +487,11 @@ const server = createServer(async (req, res) => {
       if (!match) return notFound(res, 'Route API inconnue');
       await match.handler(req, res, { params: match.params, url });
       return;
+    }
+
+    // Manifest PWA dynamique : reflète le nom et le logo de la structure.
+    if (pathname === '/manifest.webmanifest' && (req.method === 'GET' || req.method === 'HEAD')) {
+      return serveManifest(res);
     }
 
     if (req.method === 'GET' || req.method === 'HEAD') {

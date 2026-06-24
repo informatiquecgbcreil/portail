@@ -49,12 +49,24 @@ Puis ouvrir :
 
 | Variable         | Rôle                                             | Défaut               |
 |------------------|--------------------------------------------------|----------------------|
-| `PORT`           | Port d'écoute HTTP                               | `3000`               |
-| `ADMIN_PASSWORD` | Mot de passe du tableau de bord `/admin`        | `change-moi` ⚠️      |
-| `DB_PATH`        | Fichier de base SQLite                           | `./data/portail.db`  |
+| `PORT`              | Port d'écoute HTTP                            | `3000`               |
+| `ADMIN_PASSWORD`    | Mot de passe du tableau de bord `/admin`     | `change-moi` ⚠️      |
+| `DB_PATH`           | Fichier de base SQLite                        | `./data/portail.db`  |
+| `INTEGRATION_TOKEN` | Jeton de l'API d'intégration (ERP). Vide = désactivée | *(vide)*    |
 
 > ⚠️ **Changez `ADMIN_PASSWORD`** avant toute mise en ligne. Servez le site
 > derrière HTTPS (reverse proxy) en production.
+
+## 🔌 Intégration avec un système externe (ERP)
+
+Un **ERP** (ou tout système tiers) peut **créer des codes apprenants** rattachés
+à ses propres identifiants, puis **récupérer les statistiques** (scores, durées,
+activités) via une **API REST** sécurisée par un jeton — sans qu'aucune donnée
+personnelle ne soit stockée par le portail (seul un `externalId` opaque relie le
+code anonyme à la personne, dont l'identité reste dans l'ERP).
+
+Activez-la avec `INTEGRATION_TOKEN`. Contrat complet, exemples (cURL, PHP) et
+schéma de synchronisation : **[INTEGRATION-ERP.md](INTEGRATION-ERP.md)**.
 
 ## 🚀 Mettre en ligne (production)
 
@@ -77,15 +89,36 @@ Dans « Setup Node.js App », réglez **Application startup file = `loader.cjs`*
 👉 Guide complet, pas à pas (sous-domaine, HTTPS, variables, mises à jour,
 sauvegardes, dépannage) : **[DEPLOY-O2SWITCH.md](DEPLOY-O2SWITCH.md)**.
 
+## 📲 Application installable & hors-ligne (PWA)
+
+Le portail est une **PWA** : un *manifest* (`public/manifest.webmanifest`) et un
+*service worker* (`public/sw.js`) le rendent **installable** sur mobile et
+ordinateur (« Ajouter à l'écran d'accueil »), avec une **icône** et un affichage
+plein écran. Après une première visite en ligne, la **coquille de l'app** et les
+**activités déjà consultées** restent accessibles **hors-ligne** (les outils
+comme le glossaire, le convertisseur ou le testeur de mot de passe fonctionnent
+sans connexion). L'espace formateur n'est jamais mis en cache.
+
+> À chaque mise en production, incrémentez la version du cache en haut de
+> `public/sw.js` (`portail-cache-vN`) pour que les apprenants reçoivent la
+> nouvelle version.
+
 ## 🛠️ Gérer le contenu depuis l'espace formateur
 
-Tout le contenu vit en base SQLite et se gère depuis **`/admin`** (7 onglets) :
+Tout le contenu vit en base SQLite et se gère depuis **`/admin`** (9 onglets) :
 
+- **🎫 Atelier** — générer des **codes apprenants en lot**, avec leur **QR code**
+  (encodeur intégré, sans dépendance), et imprimer une **planche à découper**.
+  En scannant son QR (`/?code=…`), le participant arrive sur le portail déjà
+  connecté à son code.
 - **🎮 Activités** — créer/éditer/dupliquer/supprimer des **quiz**, **escape games**,
   **défis** et **simulateurs** via des formulaires dédiés. Chaque activité peut être
   mise en **brouillon** ou **publiée**, et **chronométrée** (limite de temps avec
   compte à rebours et envoi automatique). Un mode **« édition avancée (JSON) »**
-  donne la main complète sur la structure.
+  donne la main complète sur la structure. Les **quiz** et **défis** se lancent
+  aussi en **▶️ mode présentation** (vidéoprojecteur) pour une animation en
+  groupe : grandes questions, révélation de la réponse au clic, navigation au
+  clavier (`/#/presenter`).
 - **📚 Leçons & tutos** — rédiger des pages de contenu en **Markdown** (avec aperçu
   en direct), catégorisées en *leçon*, *tuto* ou *ressource*.
 - **🛤️ Parcours** — assembler une suite ordonnée d'activités et de leçons ;
@@ -94,10 +127,16 @@ Tout le contenu vit en base SQLite et se gère depuis **`/admin`** (7 onglets) :
   ajouter/éditer/supprimer des termes (définition simple + comparaison imagée +
   synonymes), classés par catégories.
 - **🎨 Thèmes** — gérer les thématiques (nom, icône, couleur).
+- **🖌️ Apparence** — personnaliser le **nom**, le **sous-titre**, l'**emoji** ou un
+  **logo image** (qui sert aussi d'**icône à l'app installée**), la **couleur**, un
+  **message d'accueil** et un **bandeau d'annonce** — pour adapter le portail à
+  votre structure, sans toucher au code.
 - **🔁 Import / Export** — **sauvegarder** tout le contenu en un fichier JSON, et
   **importer** des packs prêts à l'emploi (voir ci-dessous). L'import ne touche
   **jamais** aux apprenants ni à leurs résultats.
-- **📊 Tableau de bord** — suivi anonyme par apprenant + export CSV.
+- **📊 Tableau de bord** — bilan anonyme : statistiques, **graphiques** (activité
+  sur 30 jours, score moyen par activité, parties par thème), **questions les plus
+  ratées**, suivi par apprenant, **bilan imprimable** et exports **CSV**.
 
 > Les modifications sont immédiates : pas besoin de redémarrer le serveur.
 

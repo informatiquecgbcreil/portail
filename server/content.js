@@ -89,7 +89,41 @@ db.exec(`
     created_at  TEXT NOT NULL,
     updated_at  TEXT NOT NULL
   );
+
+  CREATE TABLE IF NOT EXISTS settings (
+    key   TEXT PRIMARY KEY,
+    value TEXT
+  );
 `);
+
+// Réglages d'apparence / accueil (personnalisation par la structure).
+const SETTING_DEFAULTS = {
+  siteName: 'Le Portail des apprenants',
+  tagline: "Apprendre en s'amusant, en toute confidentialité",
+  brandEmoji: '🎓',
+  logoDataUrl: '',
+  primaryColor: '',
+  welcomeTitle: '',
+  welcomeText: '',
+  announcement: '',
+  footerNote: '',
+};
+
+export function getSettings() {
+  const out = { ...SETTING_DEFAULTS };
+  for (const r of db.prepare('SELECT key, value FROM settings').all()) {
+    if (r.key in SETTING_DEFAULTS) out[r.key] = r.value ?? '';
+  }
+  return out;
+}
+
+export function updateSettings(input = {}) {
+  const up = db.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value');
+  for (const k of Object.keys(SETTING_DEFAULTS)) {
+    if (input[k] !== undefined) up.run(k, input[k] == null ? '' : String(input[k]));
+  }
+  return getSettings();
+}
 
 // Catégories du glossaire (présentation : libellé, icône, couleur). Source de
 // vérité, renvoyée par l'API et utilisée par les éditeurs.
@@ -671,7 +705,7 @@ export function exportContent() {
     definition: t.definition, example: t.example, aliases: t.aliases,
   }));
 
-  return { version: 1, exportedAt: nowIso(), themes, activities, lessons, parcours, glossary };
+  return { version: 1, exportedAt: nowIso(), themes, activities, lessons, parcours, glossary, settings: getSettings() };
 }
 
 function upsertActivityRaw(a) {
@@ -741,8 +775,9 @@ export function importContent(bundle, { mode = 'merge' } = {}) {
   const lessons = Array.isArray(bundle.lessons) ? bundle.lessons : [];
   const parcoursList = Array.isArray(bundle.parcours) ? bundle.parcours : [];
   const glossary = Array.isArray(bundle.glossary) ? bundle.glossary : [];
-  if (!themes.length && !activities.length && !lessons.length && !parcoursList.length && !glossary.length) {
-    throw httpError(400, 'Aucun contenu à importer (clés attendues : themes, activities, lessons, parcours, glossary).');
+  const hasSettings = bundle.settings && typeof bundle.settings === 'object' && Object.keys(bundle.settings).length > 0;
+  if (!themes.length && !activities.length && !lessons.length && !parcoursList.length && !glossary.length && !hasSettings) {
+    throw httpError(400, 'Aucun contenu à importer (clés attendues : themes, activities, lessons, parcours, glossary, settings).');
   }
 
   const counts = { themes: 0, activities: 0, lessons: 0, parcours: 0, glossary: 0 };
@@ -771,6 +806,7 @@ export function importContent(bundle, { mode = 'merge' } = {}) {
       if (!t || !t.slug || !t.term || !t.definition) continue;
       upsertTermRaw(t); counts.glossary++;
     }
+    if (bundle.settings && typeof bundle.settings === 'object') updateSettings(bundle.settings);
     db.exec('COMMIT');
   } catch (e) {
     db.exec('ROLLBACK');

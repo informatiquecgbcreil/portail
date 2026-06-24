@@ -95,6 +95,7 @@ section **« Environment variables »**, ajoutez :
 | `ADMIN_PASSWORD` | *(un mot de passe solide)* | Accès au tableau de bord `/admin` |
 | `DB_PATH` | `/home/VOTRE_UTILISATEUR/portail-data/portail.db` | **Base SQLite, hors du dossier de l'app** |
 | `NODE_ENV` | `production` | *(optionnel)* |
+| `INTEGRATION_TOKEN` | *(jeton long et aléatoire)* | *(optionnel)* Active l'**API d'intégration ERP** ([INTEGRATION-ERP.md](INTEGRATION-ERP.md)) |
 
 > ⚠️ **Le plus important : `DB_PATH` doit pointer HORS du dossier de
 > l'application** (ici un dossier voisin `portail-data`). Ainsi, quand vous

@@ -4,21 +4,25 @@
 import { el, mount, toast } from '/js/ui.js';
 import { state, setUnauthorizedHandler } from './core.js';
 import * as dashboard from './dashboard.js';
+import * as atelier from './atelier.js';
 import * as activities from './activities.js';
 import * as lessons from './lessons.js';
 import * as parcours from './parcours.js';
 import * as themes from './themes.js';
 import * as glossary from './glossary.js';
+import * as appearance from './appearance.js';
 import * as io from './io.js';
 
 const KEY_STORE = 'portail.adminKey';
 const TABS = [
   { id: 'dashboard', label: '📊 Tableau de bord', mod: dashboard },
+  { id: 'atelier', label: '🎫 Atelier', mod: atelier },
   { id: 'activities', label: '🎮 Activités', mod: activities },
   { id: 'lessons', label: '📚 Leçons & tutos', mod: lessons },
   { id: 'parcours', label: '🛤️ Parcours', mod: parcours },
   { id: 'glossary', label: '📖 Glossaire', mod: glossary },
   { id: 'themes', label: '🎨 Thèmes', mod: themes },
+  { id: 'appearance', label: '🖌️ Apparence', mod: appearance },
   { id: 'io', label: '🔁 Import / Export', mod: io },
 ];
 let activeTab = 'dashboard';
@@ -78,7 +82,7 @@ function renderShell() {
   const tabsBar = el('div', { class: 'admin-tabs' }, TABS.map((t) =>
     el('button', { class: 'admin-tab' + (t.id === activeTab ? ' active' : ''), onclick: () => { activeTab = t.id; renderShell(); } }, t.label)));
   const tab = TABS.find((t) => t.id === activeTab);
-  const content = tab.id === 'themes' ? tab.mod.render(renderShell) : tab.mod.render();
+  const content = tab.mod.render();
   mount(el('div', {}, [tabsBar, content]));
   document.getElementById('logout').hidden = false;
 }
